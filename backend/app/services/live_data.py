@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 from typing import Any
@@ -151,6 +151,13 @@ class LiveDataRuntime:
     def connector_configuration_status(self, connector: LiveDataConnector) -> str:
         if connector.adapter not in ADAPTERS:
             return "adapter_missing"
+        if connector.adapter in ("courtlistener_search_v4", "courtlistener_citation_lookup_v4") and not getattr(self.settings, "courtlistener_api_token", ""):
+            return "credential_required"
+        if connector.adapter == "govinfo_search_v1" and not getattr(self.settings, "govinfo_api_key", ""):
+            return "credential_required"
+        if connector.adapter in ("courtlistener_search_v4", "courtlistener_citation_lookup_v4", "govinfo_search_v1") \
+                and not getattr(self.settings, "research_sources_enabled", False):
+            return "subsystem_disabled"
         if connector.id == "fred.series-observations" and not self.settings.fred_api_key:
             return "credential_required"
         if connector.id == "ocha.hdx-hapi":
@@ -178,6 +185,30 @@ class LiveDataRuntime:
             return "disabled"
         return "configured"
 
+    def _enforce_request_budget(self, db: Session, connector: LiveDataConnector) -> None:
+        """SC-RESEARCH-SOURCES-01: a declared per-minute/hour/day request budget, counted from persisted runs so it
+        holds across processes and restarts. Connectors sharing ``shared_budget_group`` share one budget (one provider
+        account). Connectors without ``request_budget`` are unaffected."""
+        budget = (connector.configuration_json or {}).get("request_budget") or {}
+        if not budget:
+            return
+        group = budget.get("shared_budget_group")
+        ids = [connector.id]
+        if group:
+            ids = [row.id for row in db.scalars(select(LiveDataConnector)).all()
+                   if ((row.configuration_json or {}).get("request_budget") or {}).get("shared_budget_group") == group]
+        now = utcnow()
+        for key, seconds in (("per_minute", 60), ("per_hour", 3600), ("per_day", 86400)):
+            limit = budget.get(key)
+            if not limit:
+                continue
+            since = now - timedelta(seconds=seconds)
+            used = db.scalar(select(func.count()).select_from(LiveDataIngestionRun).where(
+                LiveDataIngestionRun.connector_id.in_(ids), LiveDataIngestionRun.started_at >= since)) or 0
+            if used >= int(limit):
+                raise LiveDataRuntimeError(
+                    f"Provider request budget reached ({key.replace('_', ' ')}: {limit}). Try again later.", 429)
+
     async def ingest(
         self,
         db: Session,
@@ -199,6 +230,7 @@ class LiveDataRuntime:
                 503,
             )
 
+        self._enforce_request_budget(db, connector)
         request_parameters = dict(parameters or {})
         stored_parameters = redact_parameters(request_parameters)
         run = LiveDataIngestionRun(

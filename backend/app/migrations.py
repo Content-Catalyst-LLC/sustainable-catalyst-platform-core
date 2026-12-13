@@ -453,7 +453,21 @@ def _seed_live_data_registry(database: Database) -> tuple[int, int]:
                 session.add(LiveDataSource(**data, metadata_json=metadata))
                 sources_created += 1
         session.flush()
-        for payload in DEFAULT_LIVE_DATA_CONNECTORS:
+        research_sources = os.getenv("SC_CORE_RESEARCH_SOURCES_ENABLED", "").strip().lower() in {"1", "true", "yes", "on"}
+        if research_sources:  # SC-RESEARCH-SOURCES-01: seeded only when enabled, connectors seeded disabled
+            from .research_sources_catalog import RESEARCH_SOURCE_LIVE_DATA_SOURCES
+            for payload in RESEARCH_SOURCE_LIVE_DATA_SOURCES:
+                if session.get(LiveDataSource, payload["id"]) is None:
+                    data = dict(payload)
+                    metadata = data.pop("metadata", {})
+                    session.add(LiveDataSource(**data, metadata_json=metadata))
+                    sources_created += 1
+            session.flush()
+        connector_payloads = list(DEFAULT_LIVE_DATA_CONNECTORS)
+        if research_sources:
+            from .research_sources_catalog import RESEARCH_SOURCE_LIVE_DATA_CONNECTORS
+            connector_payloads += RESEARCH_SOURCE_LIVE_DATA_CONNECTORS
+        for payload in connector_payloads:
             existing = session.get(LiveDataConnector, payload["id"])
             data = dict(payload)
             configuration = data.pop("configuration", {})

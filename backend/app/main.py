@@ -888,6 +888,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Platform Core v4.20.1 — External Provider Registry Contract
     app.include_router(external_provider_registry.router)
     app.include_router(external_provider_registry.public_router)
+    from .routers import research_sources as research_sources_router  # SC-RESEARCH-SOURCES-01 (404 unless enabled)
+    app.include_router(research_sources_router.router)
 
     # Platform Core v4.20.2 — Computational Provider Contract
     app.include_router(computational_provider_contract.router)
