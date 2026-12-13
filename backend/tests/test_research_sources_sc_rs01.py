@@ -6,6 +6,8 @@ import copy
 from datetime import datetime, timezone
 
 import httpx
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -55,15 +57,21 @@ GOVINFO = {"count": 3, "offsetMark": "x", "results": [
 ]}
 
 
-def make_client(tmp_path, monkeypatch, *, enabled=True, token="cl-test-token", govkey="gov-test-key"):
-    if enabled:
-        monkeypatch.setenv("SC_CORE_RESEARCH_SOURCES_ENABLED", "true")
-    else:
-        monkeypatch.delenv("SC_CORE_RESEARCH_SOURCES_ENABLED", raising=False)
+def make_client(tmp_path, monkeypatch, *, enabled=True, token="cl-test-token", govkey="gov-test-key",
+                providers=("courtlistener", "govinfo")):
+    for name, on in (("SC_CORE_RESEARCH_SOURCES_ENABLED", enabled),
+                     ("SC_CORE_RESEARCH_SOURCES_COURTLISTENER", enabled and "courtlistener" in providers),
+                     ("SC_CORE_RESEARCH_SOURCES_GOVINFO", enabled and "govinfo" in providers)):
+        if on:
+            monkeypatch.setenv(name, "true")
+        else:
+            monkeypatch.delenv(name, raising=False)
     settings = Settings(environment="test", database_url=f"sqlite:///{tmp_path / 'rs.db'}", write_api_key="test-secret",
                         public_reads=True, cors_origins=("http://testserver",), max_graph_depth=3, page_size_max=200,
                         scientific_object_storage_root=str(tmp_path / "so"), research_sources_enabled=enabled,
-                        courtlistener_api_token=token, govinfo_api_key=govkey)
+                        courtlistener_api_token=token, govinfo_api_key=govkey,
+                        research_sources_courtlistener=enabled and "courtlistener" in providers,
+                        research_sources_govinfo=enabled and "govinfo" in providers)
     return TestClient(create_app(settings))
 
 
@@ -340,3 +348,54 @@ def test_malformed_provider_rows_are_reported_not_guessed(tmp_path, monkeypatch)
         run = client.post("/v1/live/connectors/courtlistener.recap-search/ingest", headers=W, json={"parameters": {"query": "x"}})
         assert run.status_code == 200
         assert run.json()["records_received"] == 0
+
+
+def test_each_provider_has_its_own_flag(tmp_path, monkeypatch):
+    """GovInfo can go live without CourtListener (and vice versa): catalog seeding and ingestion follow per-provider flags."""
+    client = make_client(tmp_path, monkeypatch, providers=("govinfo",))
+    with client:
+        ids = {c["id"] for c in client.get("/v1/live/connectors?enabled=false").json()}
+        assert "govinfo.search" in ids and not any(i.startswith("courtlistener.") for i in ids)
+        from app.models import LiveDataConnector
+        from app.services.live_data import LiveDataRuntime
+        svc = LiveDataRuntime(client.app.state.settings)
+        assert svc.connector_configuration_status(LiveDataConnector(id="x", source_id="x", name="x", adapter="courtlistener_search_v4")) == "subsystem_disabled"
+        assert svc.connector_configuration_status(LiveDataConnector(id="y", source_id="y", name="y", adapter="govinfo_search_v1")) != "subsystem_disabled"
+
+
+def test_budget_check_and_run_insert_take_a_postgres_advisory_lock_per_group():
+    """Scheduler and worker are separate processes: the check-and-record step must serialize in the database."""
+    import types
+    from app.services.live_data import _budget_lock
+    calls = []
+
+    class FakeDB:
+        def get_bind(self):
+            return types.SimpleNamespace(dialect=types.SimpleNamespace(name="postgresql"))
+        def execute(self, stmt, params):
+            calls.append((str(stmt), params))
+        def rollback(self):
+            calls.append(("rollback", None))
+
+    def conn(cid, group):
+        return types.SimpleNamespace(id=cid, configuration_json={"request_budget": {"per_day": 125, "shared_budget_group": group}})
+
+    with _budget_lock(FakeDB(), conn("courtlistener.opinions-search", "courtlistener-account")):
+        pass
+    with _budget_lock(FakeDB(), conn("courtlistener.recap-search", "courtlistener-account")):
+        pass
+    assert [c[0] for c in calls] == ["SELECT pg_advisory_xact_lock(:key)"] * 2
+    assert calls[0][1] == calls[1][1]  # one lock per provider account, not per connector
+    with pytest.raises(RuntimeError):
+        with _budget_lock(FakeDB(), conn("govinfo.search", "govinfo-key")):
+            raise RuntimeError("budget reached")
+    assert calls[-1] == ("rollback", None) and calls[-2][1] != calls[0][1]
+    no_budget = types.SimpleNamespace(id="x", configuration_json={})
+    with _budget_lock(FakeDB(), no_budget):
+        pass
+    assert len(calls) == 4  # connectors without a budget take no lock
+
+
+def test_legal_adapters_do_not_follow_redirects():
+    src = (Path(__file__).resolve().parents[1] / "app" / "services" / "live_data.py").read_text()
+    assert 'follow_redirects=connector.adapter not in ("courtlistener_search_v4", "courtlistener_citation_lookup_v4", "govinfo_search_v1")' in src

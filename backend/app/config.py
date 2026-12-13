@@ -78,6 +78,8 @@ class Settings:
     # SC-RESEARCH-SOURCES-01: external research sources (US legal/official). Off by default; credentials by
     # environment or *_FILE secret reference only.
     research_sources_enabled: bool = False
+    research_sources_courtlistener: bool = False  # CourtListener opinions + RECAP archive + citation lookup
+    research_sources_govinfo: bool = False
     courtlistener_api_token: str = ""
     govinfo_api_key: str = ""
     reliefweb_appname: str = ""
@@ -369,6 +371,8 @@ class Settings:
             ),
             fred_api_key=os.getenv("SC_CORE_FRED_API_KEY", "").strip(),
             research_sources_enabled=_bool("SC_CORE_RESEARCH_SOURCES_ENABLED", False),
+            research_sources_courtlistener=_bool("SC_CORE_RESEARCH_SOURCES_COURTLISTENER", False),
+            research_sources_govinfo=_bool("SC_CORE_RESEARCH_SOURCES_GOVINFO", False),
             courtlistener_api_token=_secret("SC_CORE_COURTLISTENER_API_TOKEN"),
             govinfo_api_key=_secret("SC_CORE_GOVINFO_API_KEY"),
             reliefweb_appname=os.getenv("SC_CORE_RELIEFWEB_APPNAME", "").strip(),

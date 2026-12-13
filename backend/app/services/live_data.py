@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
+import threading
 from typing import Any
 import xml.etree.ElementTree as ET
 
 import httpx
 from fastapi import HTTPException
-from sqlalchemy import and_, desc, func, select
+from sqlalchemy import and_, desc, func, select, text
 from sqlalchemy.orm import Session
 
 from ..connectors import ADAPTERS, NormalizedObservation
@@ -107,6 +109,32 @@ def classify_freshness(
     return "stale"
 
 
+_BUDGET_LOCKS: dict[str, threading.Lock] = {}
+_BUDGET_LOCKS_GUARD = threading.Lock()
+
+
+@contextmanager
+def _budget_lock(db: Session, connector: LiveDataConnector):
+    """Serialize budget check + run insert per budget group: a process lock everywhere, plus a transaction-scoped
+    PostgreSQL advisory lock (released by the commit) so several workers/processes also serialize."""
+    budget = (connector.configuration_json or {}).get("request_budget") or {}
+    if not budget:
+        yield
+        return
+    group = str(budget.get("shared_budget_group") or connector.id)
+    with _BUDGET_LOCKS_GUARD:
+        lock = _BUDGET_LOCKS.setdefault(group, threading.Lock())
+    with lock:
+        if db.get_bind().dialect.name == "postgresql":
+            key = int.from_bytes(hashlib.sha256(f"sc-live-budget:{group}".encode()).digest()[:8], "big", signed=True)
+            db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
+        try:
+            yield
+        except BaseException:
+            db.rollback()
+            raise
+
+
 class LiveDataRuntimeError(RuntimeError):
     def __init__(self, detail: str, status_code: int = 400):
         super().__init__(detail)
@@ -151,13 +179,16 @@ class LiveDataRuntime:
     def connector_configuration_status(self, connector: LiveDataConnector) -> str:
         if connector.adapter not in ADAPTERS:
             return "adapter_missing"
+        provider_flag = {"courtlistener_search_v4": "research_sources_courtlistener",
+                         "courtlistener_citation_lookup_v4": "research_sources_courtlistener",
+                         "govinfo_search_v1": "research_sources_govinfo"}.get(connector.adapter)
+        if provider_flag and not (getattr(self.settings, "research_sources_enabled", False)
+                                  and getattr(self.settings, provider_flag, False)):
+            return "subsystem_disabled"  # SC-RESEARCH-SOURCES-01: framework flag AND the provider's own flag
         if connector.adapter in ("courtlistener_search_v4", "courtlistener_citation_lookup_v4") and not getattr(self.settings, "courtlistener_api_token", ""):
             return "credential_required"
         if connector.adapter == "govinfo_search_v1" and not getattr(self.settings, "govinfo_api_key", ""):
             return "credential_required"
-        if connector.adapter in ("courtlistener_search_v4", "courtlistener_citation_lookup_v4", "govinfo_search_v1") \
-                and not getattr(self.settings, "research_sources_enabled", False):
-            return "subsystem_disabled"
         if connector.id == "fred.series-observations" and not self.settings.fred_api_key:
             return "credential_required"
         if connector.id == "ocha.hdx-hapi":
@@ -230,7 +261,6 @@ class LiveDataRuntime:
                 503,
             )
 
-        self._enforce_request_budget(db, connector)
         request_parameters = dict(parameters or {})
         stored_parameters = redact_parameters(request_parameters)
         run = LiveDataIngestionRun(
@@ -240,8 +270,12 @@ class LiveDataRuntime:
             parameters_json=stored_parameters,
             status="running",
         )
-        db.add(run)
-        db.commit()
+        # SC-RESEARCH-SOURCES-01: check the budget and record the run as one serialized step, so concurrent
+        # requests cannot all pass the check before any of them is counted (Codex Phase A finding).
+        with _budget_lock(db, connector):
+            self._enforce_request_budget(db, connector)
+            db.add(run)
+            db.commit()
         db.refresh(run)
 
         retrieved_at = utcnow()
@@ -252,7 +286,9 @@ class LiveDataRuntime:
             limits = httpx.Limits(max_connections=10, max_keepalive_connections=5)
             async with httpx.AsyncClient(
                 timeout=timeout,
-                follow_redirects=True,
+                # SC-RESEARCH-SOURCES-01: legal adapters never follow redirects (their paths are allow-listed;
+                # a redirect must not lead anywhere else, PACER included).
+                follow_redirects=connector.adapter not in ("courtlistener_search_v4", "courtlistener_citation_lookup_v4", "govinfo_search_v1"),
                 transport=self.transport,
                 limits=limits,
             ) as client:
