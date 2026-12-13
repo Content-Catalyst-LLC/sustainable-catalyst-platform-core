@@ -237,6 +237,11 @@ def test_generic_routes_do_not_expose_research_records_runs_or_raw_payloads(tmp_
         assert client.get("/v1/international-law/records?limit=100").json()["items"] == []
         assert client.get(f"/v1/international-law/records/{legal_id}").status_code == 404
         assert client.get(f"/v1/international-law/provenance/{legal_id}").status_code == 404
+        from app.models import TimeSeriesDefinition, TimeSeriesPoint
+        with client.app.state.database.session_factory() as db:  # data fabric is on by default (A02)
+            assert client.app.state.settings.data_fabric_enabled and client.app.state.settings.data_fabric_auto_materialize
+            assert db.query(TimeSeriesDefinition).filter(TimeSeriesDefinition.domain == "legal_us").count() == 0
+            assert db.query(TimeSeriesPoint).count() == 0  # nothing else was ingested in this test
         from app.services.cross_product_exchange import resolve_subject
         with client.app.state.database.session_factory() as db:
             with pytest.raises(ValueError, match="Research-source records"):

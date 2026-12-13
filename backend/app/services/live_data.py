@@ -583,7 +583,9 @@ class LiveDataRuntime:
                         updated += 1
                     db.flush()
                     changed_observations.append(observation_record)
-                    if self.settings.data_fabric_enabled and self.settings.data_fabric_auto_materialize:
+                    # A02: research-source records are not projected into the data fabric (time series, points,
+                    # features), whose routes are outside the research-source service boundary.
+                    if self.settings.data_fabric_enabled and self.settings.data_fabric_auto_materialize and not research:
                         fabric_counts = materialize_observation(db, observation_record)
                         fabric_series_created += fabric_counts["series_created"]
                         fabric_points_created += fabric_counts["points_created"]
@@ -788,7 +790,7 @@ class LiveDataRuntime:
             db.commit()
             db.refresh(run)
             humanitarian_materialized = 0
-            if self.settings.humanitarian_fabric_enabled and self.settings.humanitarian_auto_materialize:
+            if self.settings.humanitarian_fabric_enabled and self.settings.humanitarian_auto_materialize and not research:
                 for observation in changed_observations:
                     try:
                         materialized, _reason = materialize_live_observation(db, observation)
@@ -819,7 +821,7 @@ class LiveDataRuntime:
                     },
                     public=bool(connector.public and source.public) and not research,
                 )
-                for observation in changed_observations:
+                for observation in changed_observations if not research else []:  # A02: no alert projection
                     evaluate_alerts(db, observation)
             except Exception:
                 # Reliability-event emission must never roll back a successful source ingestion.
