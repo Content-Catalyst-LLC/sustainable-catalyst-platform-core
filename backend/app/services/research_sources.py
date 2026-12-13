@@ -38,6 +38,9 @@ from .external_provider_registry import (
 )
 
 RECORD_CONTRACT = "sc.core.research-source-record.v1"
+# A04: the contract is versioned by revision. Revision 1.1 is additive (provenance cache status and supporting lookups,
+# GovInfo legal identifiers); every executor and consumer vendors the exported vectors for the revision it implements.
+RECORD_CONTRACT_REVISION = "1.1"
 FRAMEWORK_CONTRACT = "sc.core.research-source-framework.v1"
 REGISTRY_CONTRACT = "sc.core.external-provider-registry.v1"
 
@@ -74,8 +77,9 @@ DEDUP_PRECEDENCE: dict[RecordClass, tuple[str, ...]] = {
     RecordClass.judicial_opinion: ("courtlistener_cluster", "reporter_citation", "govinfo_granule", "govinfo_package"),
     RecordClass.court_docket: ("courtlistener_docket",),
     RecordClass.court_filing: ("courtlistener_recap_document", "pacer_doc_id"),
-    RecordClass.legislation: ("public_law", "statutes_at_large", "usc_section", "bill", "govinfo_granule", "govinfo_package"),
-    RecordClass.regulation: ("cfr_section", "fr_citation", "govinfo_granule", "govinfo_package"),
+    RecordClass.legislation: ("public_law", "private_law", "statutes_at_large", "usc_section", "bill", "govinfo_granule",
+                              "govinfo_package"),
+    RecordClass.regulation: ("cfr_section", "fr_citation", "fr_doc_number", "govinfo_granule", "govinfo_package"),
     RecordClass.official_document: ("govinfo_granule", "govinfo_package", "doi"),
 }
 
@@ -150,21 +154,43 @@ class Rights(BaseModel):
     terms_reference: str = Field(min_length=3, max_length=1000)
 
 
+def _no_credentials(endpoint: str) -> None:
+    lowered = endpoint.lower()
+    if any(f"{k}=" in lowered for k in ("api_key", "token", "apikey", "key")) or "@" in (urlparse(endpoint).netloc or ""):
+        raise ValueError("provenance endpoint must not carry credentials")
+
+
+class SupportingLookup(BaseModel):
+    """A04: a further provider response that supplied part of the record (author names, access), with its own digest."""
+    model_config = ConfigDict(extra="forbid")
+    purpose: Literal["author-names", "access", "author-names-and-access"]
+    endpoint: str = Field(min_length=8, max_length=2000)
+    retrieved_at: datetime
+    response_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def _no_secrets(self):
+        _no_credentials(self.endpoint)
+        return self
+
+
 class Provenance(BaseModel):
     model_config = ConfigDict(extra="forbid")
     provider_id: str = Field(min_length=3, max_length=120)
     executor: Literal["core-live-data", "library-backend"]
     executor_version: str = Field(min_length=1, max_length=80)
-    endpoint: str = Field(min_length=8, max_length=2000)
-    retrieved_at: datetime
-    response_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    endpoint: str = Field(min_length=8, max_length=2000)  # the final endpoint that returned the body
+    retrieved_at: datetime                                # when that body was retrieved (not when it was served)
+    response_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")  # sha256 of that body
     connector_run_id: str | None = Field(default=None, max_length=80)
+    cache_status: Literal["network", "fresh-cache", "stale-cache"] | None = None
+    supporting_lookups: list[SupportingLookup] = Field(default_factory=list, max_length=10)
 
     @model_validator(mode="after")
     def _no_secrets(self):
-        lowered = self.endpoint.lower()
-        if any(f"{k}=" in lowered for k in ("api_key", "token", "apikey", "key")):
-            raise ValueError("provenance endpoint must not carry credentials")
+        if not _https(self.endpoint):
+            raise ValueError("provenance endpoint must be an https url")
+        _no_credentials(self.endpoint)
         return self
 
 
@@ -246,6 +272,41 @@ def make_record_id(provider_id: str, record_class: RecordClass | str, identifier
 
 def validate_record(payload: dict[str, Any]) -> ResearchSourceRecord:
     return ResearchSourceRecord.model_validate(payload)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# A02/A05: the rights-aware boundary for serving persisted records to other services (Library proxy, Workspace).
+# A record is served only when (1) it still conforms, (2) its provider is registered with this executor, (3) the
+# provider's terms are recorded as verified by the owner, (4) the framework flag and that provider's own flag are on
+# NOW (so turning a flag off after ingestion withdraws records immediately), and (5) the record's own rights allow
+# redistribution of at least its metadata. Anything else is withheld, never repaired.
+
+SERVABLE_REDISTRIBUTION = frozenset({"allowed", "metadata-only", "link-only"})
+PROVIDER_FLAGS = {"provider:courtlistener": "research_sources_courtlistener",
+                  "provider:courtlistener-recap": "research_sources_courtlistener",
+                  "provider:govinfo": "research_sources_govinfo"}
+
+
+def serving_decision(payload: Any, settings: Any) -> tuple[dict[str, Any] | None, str]:
+    """(record, "served") or (None, reason)."""
+    if not isinstance(payload, dict):
+        return None, "missing-record"
+    try:
+        record = validate_record(payload)
+    except Exception:  # pydantic ValidationError / ValueError
+        return None, "non-conforming"
+    providers = {p.registry_record.provider_id: p for p in research_source_providers()}
+    provider = providers.get(record.provider_id)
+    if provider is None or provider.executor != "core-live-data":
+        return None, "provider-not-served-by-core"
+    if not provider.terms_verified:
+        return None, "provider-terms-pending-owner-review"
+    flag = PROVIDER_FLAGS.get(record.provider_id)
+    if not (getattr(settings, "research_sources_enabled", False) and flag and getattr(settings, flag, False)):
+        return None, "provider-disabled"
+    if record.rights.redistribution not in SERVABLE_REDISTRIBUTION:
+        return None, f"rights-{record.rights.redistribution}"
+    return record.model_dump(mode="json", by_alias=True), "served"
 
 
 def conformance_report(payloads: list[dict[str, Any]]) -> dict[str, Any]:

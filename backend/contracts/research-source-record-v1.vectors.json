@@ -1,0 +1,3006 @@
+{
+  "access_states": [
+    "metadata-only",
+    "full-text-public",
+    "full-text-borrowable",
+    "full-text-restricted",
+    "filing-available-free",
+    "filing-not-in-archive",
+    "unknown"
+  ],
+  "contract": "sc.core.research-source-record.v1",
+  "contract_revision": "1.1",
+  "invalid_records": [
+    {
+      "name": "missing-rights",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "rights-unknown-redistribution-value",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "free-for-all",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "rights-empty-attribution",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "missing-provenance",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "provenance-provider-mismatch",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:govinfo",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "provenance-endpoint-with-credential",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://api.govinfo.gov/search?api_key=SECRET",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "provenance-endpoint-userinfo",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://user:pw@openlibrary.org/books/x.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "provenance-endpoint-not-https",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "http://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "provenance-bad-digest",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "abc",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "provenance-unknown-executor",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "browser",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "provenance-missing-retrieved-at",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "provenance-bad-cache-status",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "maybe",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "provenance-supporting-lookup-bad-digest",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "x",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "provenance-extra-key",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "note": "x",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "access-not-in-archive-with-url",
+      "record": {
+        "access": {
+          "basis": "fixture",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "filing-not-in-archive",
+          "url": "https://storage.courtlistener.com/x.pdf"
+        },
+        "contributors": [],
+        "identifiers": {
+          "courtlistener_cluster": "2812209",
+          "reporter_citation": "576 U.S. 644"
+        },
+        "issued": "2020",
+        "metadata": {
+          "court": "Supreme Court of the United States",
+          "court_citation_string": "SCOTUS"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "endpoint": "https://www.courtlistener.com/api/rest/v4/search/",
+          "executor": "core-live-data",
+          "executor_version": "v",
+          "provider_id": "provider:courtlistener",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z"
+        },
+        "provider_id": "provider:courtlistener",
+        "record_class": "judicial-opinion",
+        "record_id": "rsr:a5dc166b9fb8c344e76a36c92c2ff0b651a3093c",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "y",
+          "license_label": "x",
+          "redistribution": "unknown",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "access-openable-without-url",
+      "record": {
+        "access": {
+          "basis": "fixture",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-public",
+          "url": null
+        },
+        "contributors": [],
+        "identifiers": {
+          "courtlistener_cluster": "2812209",
+          "reporter_citation": "576 U.S. 644"
+        },
+        "issued": "2020",
+        "metadata": {
+          "court": "Supreme Court of the United States",
+          "court_citation_string": "SCOTUS"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "endpoint": "https://www.courtlistener.com/api/rest/v4/search/",
+          "executor": "core-live-data",
+          "executor_version": "v",
+          "provider_id": "provider:courtlistener",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z"
+        },
+        "provider_id": "provider:courtlistener",
+        "record_class": "judicial-opinion",
+        "record_id": "rsr:a5dc166b9fb8c344e76a36c92c2ff0b651a3093c",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "y",
+          "license_label": "x",
+          "redistribution": "unknown",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "access-openable-http-url",
+      "record": {
+        "access": {
+          "basis": "fixture",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-public",
+          "url": "http://www.courtlistener.com/opinion/1/x/"
+        },
+        "contributors": [],
+        "identifiers": {
+          "courtlistener_cluster": "2812209",
+          "reporter_citation": "576 U.S. 644"
+        },
+        "issued": "2020",
+        "metadata": {
+          "court": "Supreme Court of the United States",
+          "court_citation_string": "SCOTUS"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "endpoint": "https://www.courtlistener.com/api/rest/v4/search/",
+          "executor": "core-live-data",
+          "executor_version": "v",
+          "provider_id": "provider:courtlistener",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z"
+        },
+        "provider_id": "provider:courtlistener",
+        "record_class": "judicial-opinion",
+        "record_id": "rsr:a5dc166b9fb8c344e76a36c92c2ff0b651a3093c",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "y",
+          "license_label": "x",
+          "redistribution": "unknown",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "access-pacer-url",
+      "record": {
+        "access": {
+          "basis": "fixture",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "filing-available-free",
+          "url": "https://ecf.dcd.uscourts.gov/doc1/1"
+        },
+        "contributors": [],
+        "identifiers": {
+          "courtlistener_cluster": "2812209",
+          "reporter_citation": "576 U.S. 644"
+        },
+        "issued": "2020",
+        "metadata": {
+          "court": "Supreme Court of the United States",
+          "court_citation_string": "SCOTUS"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "endpoint": "https://www.courtlistener.com/api/rest/v4/search/",
+          "executor": "core-live-data",
+          "executor_version": "v",
+          "provider_id": "provider:courtlistener",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z"
+        },
+        "provider_id": "provider:courtlistener",
+        "record_class": "judicial-opinion",
+        "record_id": "rsr:a5dc166b9fb8c344e76a36c92c2ff0b651a3093c",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "y",
+          "license_label": "x",
+          "redistribution": "unknown",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "access-missing-checked-at",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "access-basis-too-short",
+      "record": {
+        "access": {
+          "basis": "x",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "access-unknown-state",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "open-access",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "access-extra-key",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "license": "x",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "metadata-pacer-url",
+      "record": {
+        "access": {
+          "basis": "fixture",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-public",
+          "url": "https://www.courtlistener.com/opinion/2812209/x/"
+        },
+        "contributors": [],
+        "identifiers": {
+          "courtlistener_cluster": "2812209",
+          "reporter_citation": "576 U.S. 644"
+        },
+        "issued": "2020",
+        "metadata": {
+          "court": "Supreme Court of the United States",
+          "court_citation_string": "SCOTUS",
+          "link": "https://pacer.uscourts.gov/x"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "endpoint": "https://www.courtlistener.com/api/rest/v4/search/",
+          "executor": "core-live-data",
+          "executor_version": "v",
+          "provider_id": "provider:courtlistener",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z"
+        },
+        "provider_id": "provider:courtlistener",
+        "record_class": "judicial-opinion",
+        "record_id": "rsr:a5dc166b9fb8c344e76a36c92c2ff0b651a3093c",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "y",
+          "license_label": "x",
+          "redistribution": "unknown",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "missing-required-court",
+      "record": {
+        "access": {
+          "basis": "fixture",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-public",
+          "url": "https://www.courtlistener.com/opinion/2812209/x/"
+        },
+        "contributors": [],
+        "identifiers": {
+          "courtlistener_cluster": "2812209",
+          "reporter_citation": "576 U.S. 644"
+        },
+        "issued": "2020",
+        "metadata": {},
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "endpoint": "https://www.courtlistener.com/api/rest/v4/search/",
+          "executor": "core-live-data",
+          "executor_version": "v",
+          "provider_id": "provider:courtlistener",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z"
+        },
+        "provider_id": "provider:courtlistener",
+        "record_class": "judicial-opinion",
+        "record_id": "rsr:a5dc166b9fb8c344e76a36c92c2ff0b651a3093c",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "y",
+          "license_label": "x",
+          "redistribution": "unknown",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "missing-required-issuing-body",
+      "record": {
+        "access": {
+          "basis": "vector fixture",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "metadata-only",
+          "url": null
+        },
+        "contributors": [],
+        "identifiers": {
+          "govinfo_package": "CREC-2024-01-10"
+        },
+        "issued": "2020",
+        "metadata": {},
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:govinfo",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z"
+        },
+        "provider_id": "provider:govinfo",
+        "record_class": "official-document",
+        "record_id": "rsr:f719c8f2d1dde8af9620991cc2e69f96f88821b8",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "record-id-not-deterministic",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:1111111111111111111111111111111111111111",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "record-id-bad-shape",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:XYZ",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "wrong-contract",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v0",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "unknown-record-class",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "podcast",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "empty-title",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": ""
+      }
+    },
+    {
+      "name": "bad-issued",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "13/12/2026",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "identifier-bad-key",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "Bad-Key": "1",
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "identifier-empty-value",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "oclc": " ",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "no-identifiers",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {},
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "edition-status-invalid",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "probably",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "contributor-without-name",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "contributor-unknown-role",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "x",
+            "role": "ghost"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "relationship-unknown-relation",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [
+          {
+            "relation": "likes",
+            "target_class": "person",
+            "target_identifier": "x"
+          }
+        ],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "not-evidence-flag-false",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": false,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "metadata-full-text-flag-false",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": false,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "extra-top-level-key",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record",
+        "verified": true
+      }
+    }
+  ],
+  "json_schema": {
+    "$defs": {
+      "Access": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Basis",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/$defs/AccessState"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          }
+        },
+        "required": [
+          "state",
+          "checked_at",
+          "basis"
+        ],
+        "title": "Access",
+        "type": "object"
+      },
+      "AccessState": {
+        "description": "What a reader can open, independent of what metadata exists.",
+        "enum": [
+          "metadata-only",
+          "full-text-public",
+          "full-text-borrowable",
+          "full-text-restricted",
+          "filing-available-free",
+          "filing-not-in-archive",
+          "unknown"
+        ],
+        "title": "AccessState",
+        "type": "string"
+      },
+      "Contributor": {
+        "additionalProperties": false,
+        "properties": {
+          "family": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Family"
+          },
+          "given": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Given"
+          },
+          "identifiers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Identifiers",
+            "type": "object"
+          },
+          "literal": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Literal"
+          },
+          "role": {
+            "default": "author",
+            "enum": [
+              "author",
+              "editor",
+              "judge",
+              "court",
+              "party",
+              "sponsor",
+              "agency",
+              "issuing-body",
+              "contributor"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "title": "Contributor",
+        "type": "object"
+      },
+      "Provenance": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "network",
+                  "fresh-cache",
+                  "stale-cache"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cache Status"
+          },
+          "connector_run_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Connector Run Id"
+          },
+          "endpoint": {
+            "maxLength": 2000,
+            "minLength": 8,
+            "title": "Endpoint",
+            "type": "string"
+          },
+          "executor": {
+            "enum": [
+              "core-live-data",
+              "library-backend"
+            ],
+            "title": "Executor",
+            "type": "string"
+          },
+          "executor_version": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Executor Version",
+            "type": "string"
+          },
+          "provider_id": {
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "response_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Response Sha256",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "format": "date-time",
+            "title": "Retrieved At",
+            "type": "string"
+          },
+          "supporting_lookups": {
+            "items": {
+              "$ref": "#/$defs/SupportingLookup"
+            },
+            "maxItems": 10,
+            "title": "Supporting Lookups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "provider_id",
+          "executor",
+          "executor_version",
+          "endpoint",
+          "retrieved_at",
+          "response_sha256"
+        ],
+        "title": "Provenance",
+        "type": "object"
+      },
+      "RecordClass": {
+        "enum": [
+          "bibliographic-work",
+          "bibliographic-edition",
+          "judicial-opinion",
+          "court-docket",
+          "court-filing",
+          "legislation",
+          "regulation",
+          "official-document"
+        ],
+        "title": "RecordClass",
+        "type": "string"
+      },
+      "Relationship": {
+        "additionalProperties": false,
+        "properties": {
+          "relation": {
+            "enum": [
+              "edition-of",
+              "has-edition",
+              "authored-by",
+              "about-subject",
+              "cites",
+              "cited-by",
+              "filed-in",
+              "decided-in",
+              "amends",
+              "codified-at",
+              "implements",
+              "same-as"
+            ],
+            "title": "Relation",
+            "type": "string"
+          },
+          "target_class": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordClass"
+              },
+              {
+                "enum": [
+                  "person",
+                  "subject",
+                  "court",
+                  "publication"
+                ],
+                "type": "string"
+              }
+            ],
+            "title": "Target Class"
+          },
+          "target_identifier": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Target Identifier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "relation",
+          "target_class",
+          "target_identifier"
+        ],
+        "title": "Relationship",
+        "type": "object"
+      },
+      "Rights": {
+        "additionalProperties": false,
+        "properties": {
+          "attribution": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Attribution",
+            "type": "string"
+          },
+          "license_label": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "License Label",
+            "type": "string"
+          },
+          "redistribution": {
+            "enum": [
+              "allowed",
+              "metadata-only",
+              "link-only",
+              "restricted",
+              "unknown"
+            ],
+            "title": "Redistribution",
+            "type": "string"
+          },
+          "terms_reference": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Terms Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "license_label",
+          "attribution",
+          "redistribution",
+          "terms_reference"
+        ],
+        "title": "Rights",
+        "type": "object"
+      },
+      "SupportingLookup": {
+        "additionalProperties": false,
+        "description": "A04: a further provider response that supplied part of the record (author names, access), with its own digest.",
+        "properties": {
+          "endpoint": {
+            "maxLength": 2000,
+            "minLength": 8,
+            "title": "Endpoint",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "author-names",
+              "access",
+              "author-names-and-access"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "response_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Response Sha256",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "format": "date-time",
+            "title": "Retrieved At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "purpose",
+          "endpoint",
+          "retrieved_at",
+          "response_sha256"
+        ],
+        "title": "SupportingLookup",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access": {
+        "$ref": "#/$defs/Access"
+      },
+      "contributors": {
+        "items": {
+          "$ref": "#/$defs/Contributor"
+        },
+        "maxItems": 200,
+        "title": "Contributors",
+        "type": "array"
+      },
+      "identifiers": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "minProperties": 1,
+        "title": "Identifiers",
+        "type": "object"
+      },
+      "issued": {
+        "anyOf": [
+          {
+            "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Issued"
+      },
+      "metadata": {
+        "additionalProperties": true,
+        "title": "Metadata",
+        "type": "object"
+      },
+      "metadata_availability_is_not_full_text": {
+        "const": true,
+        "default": true,
+        "title": "Metadata Availability Is Not Full Text",
+        "type": "boolean"
+      },
+      "provenance": {
+        "$ref": "#/$defs/Provenance"
+      },
+      "provider_id": {
+        "maxLength": 120,
+        "minLength": 3,
+        "title": "Provider Id",
+        "type": "string"
+      },
+      "record_class": {
+        "$ref": "#/$defs/RecordClass"
+      },
+      "record_id": {
+        "pattern": "^rsr:[0-9a-f]{40}$",
+        "title": "Record Id",
+        "type": "string"
+      },
+      "record_is_not_evidence": {
+        "const": true,
+        "default": true,
+        "title": "Record Is Not Evidence",
+        "type": "boolean"
+      },
+      "relationships": {
+        "items": {
+          "$ref": "#/$defs/Relationship"
+        },
+        "maxItems": 200,
+        "title": "Relationships",
+        "type": "array"
+      },
+      "rights": {
+        "$ref": "#/$defs/Rights"
+      },
+      "schema": {
+        "const": "sc.core.research-source-record.v1",
+        "default": "sc.core.research-source-record.v1",
+        "title": "Schema",
+        "type": "string"
+      },
+      "subjects": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 60,
+        "title": "Subjects",
+        "type": "array"
+      },
+      "title": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "record_id",
+      "record_class",
+      "provider_id",
+      "title",
+      "identifiers",
+      "access",
+      "rights",
+      "provenance"
+    ],
+    "title": "ResearchSourceRecord",
+    "type": "object"
+  },
+  "record_classes": [
+    "bibliographic-work",
+    "bibliographic-edition",
+    "judicial-opinion",
+    "court-docket",
+    "court-filing",
+    "legislation",
+    "regulation",
+    "official-document"
+  ],
+  "valid_records": [
+    {
+      "name": "edition-with-supporting-lookup",
+      "record": {
+        "access": {
+          "basis": "Open Library ebook_access=printdisabled (reported for this edition)",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-restricted",
+          "url": "https://archive.org/details/fantasticmrfox00dahl"
+        },
+        "contributors": [
+          {
+            "literal": "Roald Dahl",
+            "role": "author"
+          }
+        ],
+        "identifiers": {
+          "isbn13": "9780140328721",
+          "openlibrary_edition": "OL7353617M"
+        },
+        "issued": "2020",
+        "metadata": {
+          "edition_status": "verified",
+          "publisher": "Puffin"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "cache_status": "fresh-cache",
+          "endpoint": "https://openlibrary.org/books/OL7353617M.json",
+          "executor": "library-backend",
+          "executor_version": "v",
+          "provider_id": "provider:openlibrary",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z",
+          "supporting_lookups": [
+            {
+              "endpoint": "https://openlibrary.org/search.json?q=edition_key%3AOL7353617M",
+              "purpose": "author-names-and-access",
+              "response_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "retrieved_at": "2026-12-13T12:00:00Z"
+            }
+          ]
+        },
+        "provider_id": "provider:openlibrary",
+        "record_class": "bibliographic-edition",
+        "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "opinion",
+      "record": {
+        "access": {
+          "basis": "fixture",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "full-text-public",
+          "url": "https://www.courtlistener.com/opinion/2812209/x/"
+        },
+        "contributors": [],
+        "identifiers": {
+          "courtlistener_cluster": "2812209",
+          "reporter_citation": "576 U.S. 644"
+        },
+        "issued": "2020",
+        "metadata": {
+          "court": "Supreme Court of the United States",
+          "court_citation_string": "SCOTUS"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "endpoint": "https://www.courtlistener.com/api/rest/v4/search/",
+          "executor": "core-live-data",
+          "executor_version": "v",
+          "provider_id": "provider:courtlistener",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z"
+        },
+        "provider_id": "provider:courtlistener",
+        "record_class": "judicial-opinion",
+        "record_id": "rsr:a5dc166b9fb8c344e76a36c92c2ff0b651a3093c",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "y",
+          "license_label": "x",
+          "redistribution": "unknown",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    },
+    {
+      "name": "public-law",
+      "record": {
+        "access": {
+          "basis": "vector fixture",
+          "checked_at": "2026-12-13T12:00:00Z",
+          "state": "metadata-only",
+          "url": null
+        },
+        "contributors": [],
+        "identifiers": {
+          "govinfo_package": "PLAW-117publ169",
+          "public_law": "117-169"
+        },
+        "issued": "2020",
+        "metadata": {
+          "citation_status": "complete",
+          "issuing_body": "Congress",
+          "legal_citation": "Pub. L. No. 117-169"
+        },
+        "metadata_availability_is_not_full_text": true,
+        "provenance": {
+          "endpoint": "https://api.govinfo.gov/search",
+          "executor": "core-live-data",
+          "executor_version": "v",
+          "provider_id": "provider:govinfo",
+          "response_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "retrieved_at": "2026-12-13T12:00:00Z"
+        },
+        "provider_id": "provider:govinfo",
+        "record_class": "legislation",
+        "record_id": "rsr:ee43780a194751042b900aceb1952bc72eefe667",
+        "record_is_not_evidence": true,
+        "relationships": [],
+        "rights": {
+          "attribution": "vector",
+          "license_label": "vector",
+          "redistribution": "metadata-only",
+          "terms_reference": "ref"
+        },
+        "schema": "sc.core.research-source-record.v1",
+        "subjects": [],
+        "title": "Vector record"
+      }
+    }
+  ],
+  "vectors": [
+    {
+      "dedup_key": "bibliographic-work|openlibrary_work|ol45804w",
+      "identifiers": {
+        "openlibrary_work": "OL45804W"
+      },
+      "provider_id": "provider:openlibrary",
+      "record_class": "bibliographic-work",
+      "record_id": "rsr:2aa7653281824bc584947a57c00ced3f712bfe30"
+    },
+    {
+      "dedup_key": "bibliographic-edition|isbn13|9780140328721",
+      "identifiers": {
+        "isbn13": "9780140328721",
+        "openlibrary_edition": "OL7353617M"
+      },
+      "provider_id": "provider:openlibrary",
+      "record_class": "bibliographic-edition",
+      "record_id": "rsr:bc8274b801c8800c075e1a74ef0a200f08a12922"
+    },
+    {
+      "dedup_key": "bibliographic-edition|openlibrary_edition|ol1m",
+      "identifiers": {
+        "openlibrary_edition": "OL1M"
+      },
+      "provider_id": "provider:openlibrary",
+      "record_class": "bibliographic-edition",
+      "record_id": "rsr:021e157f232698d047022533fd6a68aaf1710c75"
+    },
+    {
+      "dedup_key": "judicial-opinion|courtlistener_cluster|2812209",
+      "identifiers": {
+        "courtlistener_cluster": "2812209",
+        "reporter_citation": "576 U.S. 644"
+      },
+      "provider_id": "provider:courtlistener",
+      "record_class": "judicial-opinion",
+      "record_id": "rsr:a5dc166b9fb8c344e76a36c92c2ff0b651a3093c"
+    },
+    {
+      "dedup_key": "court-filing|courtlistener_recap_document|111",
+      "identifiers": {
+        "courtlistener_recap_document": "111",
+        "pacer_doc_id": "04501234567"
+      },
+      "provider_id": "provider:courtlistener-recap",
+      "record_class": "court-filing",
+      "record_id": "rsr:a92192d193ea13fd1f12c1eb67a947842ee72544"
+    },
+    {
+      "dedup_key": "legislation|govinfo_package|plaw-117publ169",
+      "identifiers": {
+        "govinfo_package": "PLAW-117publ169"
+      },
+      "provider_id": "provider:govinfo",
+      "record_class": "legislation",
+      "record_id": "rsr:b07b8de2f9a5f0bcd421eb51fc7e532d0772a847"
+    },
+    {
+      "dedup_key": "legislation|public_law|117-169",
+      "identifiers": {
+        "govinfo_package": "PLAW-117publ169",
+        "public_law": "117-169"
+      },
+      "provider_id": "provider:govinfo",
+      "record_class": "legislation",
+      "record_id": "rsr:ee43780a194751042b900aceb1952bc72eefe667"
+    },
+    {
+      "dedup_key": "regulation|govinfo_granule|cfr-2023-title40-vol2-sec50-1",
+      "identifiers": {
+        "govinfo_granule": "CFR-2023-title40-vol2-sec50-1",
+        "govinfo_package": "CFR-2023-title40-vol2"
+      },
+      "provider_id": "provider:govinfo",
+      "record_class": "regulation",
+      "record_id": "rsr:bf471d72b8bfffda29cbecf8302b9dbaa6d2bd67"
+    },
+    {
+      "dedup_key": "regulation|cfr_section|40 cfr 50.1 (2023)",
+      "identifiers": {
+        "cfr_section": "40 CFR 50.1 (2023)",
+        "govinfo_granule": "CFR-2023-title40-vol2-sec50-1",
+        "govinfo_package": "CFR-2023-title40-vol2"
+      },
+      "provider_id": "provider:govinfo",
+      "record_class": "regulation",
+      "record_id": "rsr:5e4930ad84a9e4495bb36ff30834487e4ba14836"
+    },
+    {
+      "dedup_key": "regulation|fr_doc_number|2024-00123",
+      "identifiers": {
+        "fr_doc_number": "2024-00123",
+        "govinfo_granule": "2024-00123",
+        "govinfo_package": "FR-2024-01-10"
+      },
+      "provider_id": "provider:govinfo",
+      "record_class": "regulation",
+      "record_id": "rsr:5e65fa79055c916a5583606681fde211139ac1eb"
+    }
+  ]
+}

@@ -58,7 +58,7 @@ GOVINFO = {"count": 3, "offsetMark": "x", "results": [
 
 
 def make_client(tmp_path, monkeypatch, *, enabled=True, token="cl-test-token", govkey="gov-test-key",
-                providers=("courtlistener", "govinfo")):
+                providers=("courtlistener", "govinfo"), operator_key="op-secret", service_key="svc-secret"):
     for name, on in (("SC_CORE_RESEARCH_SOURCES_ENABLED", enabled),
                      ("SC_CORE_RESEARCH_SOURCES_COURTLISTENER", enabled and "courtlistener" in providers),
                      ("SC_CORE_RESEARCH_SOURCES_GOVINFO", enabled and "govinfo" in providers)):
@@ -70,12 +70,23 @@ def make_client(tmp_path, monkeypatch, *, enabled=True, token="cl-test-token", g
                         public_reads=True, cors_origins=("http://testserver",), max_graph_depth=3, page_size_max=200,
                         scientific_object_storage_root=str(tmp_path / "so"), research_sources_enabled=enabled,
                         courtlistener_api_token=token, govinfo_api_key=govkey,
+                        research_sources_operator_key=operator_key, research_sources_service_key=service_key,
                         research_sources_courtlistener=enabled and "courtlistener" in providers,
                         research_sources_govinfo=enabled and "govinfo" in providers)
     return TestClient(create_app(settings))
 
 
-W = {"X-SC-API-Key": "test-secret"}
+W = {"X-SC-API-Key": "test-secret", "X-SC-Operator-Key": "op-secret"}  # write key + research operator key (A02)
+S = {"X-SC-Service-Key": "svc-secret"}  # research-source service routes (A02)
+
+
+def stored(client, record_class=None):
+    """Records as persisted (bypassing the serving boundary), for checking what the adapters produced."""
+    from app.models import LiveDataObservation
+    with client.app.state.database.session_factory() as db:
+        rows = db.query(LiveDataObservation).filter(LiveDataObservation.domain == "legal_us").all()
+        out = [r.metadata_json["research_source_record"] for r in rows]
+    return [r for r in out if record_class is None or r["record_class"] == record_class]
 
 
 def enable(client, *ids, review_courtlistener=True):
@@ -213,7 +224,7 @@ def test_flag_on_seeds_connectors_disabled_with_credential_and_terms_gates(tmp_p
         health = {x["id"]: x["configuration_status"] for x in client.get("/v1/live/connectors/health").json()["connectors"]}
         assert health["courtlistener.opinions-search"] == "credential_required"
         assert health["govinfo.search"] == "credential_required"
-        fw = client.get("/v1/research-sources/framework")
+        fw = client.get("/v1/research-sources/framework", headers=S)
         assert fw.status_code == 200 and fw.headers["x-robots-tag"].startswith("noindex")
     (tmp_path / "b").mkdir()
     with make_client(tmp_path / "b", monkeypatch) as client:
@@ -241,21 +252,27 @@ def test_courtlistener_opinions_ingest_into_legal_records_with_conforming_source
         assert req.url.params["type"] == "o"
         assert "cl-test-token" not in str(run.json())  # redacted from stored parameters/details
 
-        found = client.get("/v1/research-sources/records?q=Obergefell").json()
-        assert found["provider_called"] is False and found["total"] == 1
-        record = validate_record(found["items"][0])
+        found = client.get("/v1/research-sources/records?q=Obergefell", headers=S).json()
+        # A02/A05: CourtListener terms await the owner's review, so its records are persisted but never served.
+        assert found["provider_called"] is False and found["total"] == 0
+        assert found["withheld"] == {"provider-terms-pending-owner-review": 1}
+        record = validate_record([r for r in stored(client) if r["title"] == "Obergefell v. Hodges"][0])
         assert record.record_class == RecordClass.judicial_opinion
         assert record.identifiers["reporter_citation"] == "576 U.S. 644"
         assert record.access.state == AccessState.full_text_public
         assert record.access.url == "https://www.courtlistener.com/opinion/2812209/obergefell-v-hodges/"
         assert record.provenance.executor == "core-live-data" and len(record.provenance.response_sha256) == 64
 
-        one = client.get(f"/v1/research-sources/records/{record.record_id}")
-        assert one.status_code == 200 and one.json()["item"]["record_id"] == record.record_id
-        assert client.get("/v1/research-sources/records/rsr:" + "0" * 40).status_code == 404
+        assert client.get(f"/v1/research-sources/records/{record.record_id}", headers=S).status_code == 404
+        assert client.get("/v1/research-sources/records/rsr:" + "0" * 40, headers=S).status_code == 404
 
-        legal = client.get("/v1/international-law/records?limit=10").json()["items"]
-        by_title = {x["title"]: x for x in legal}
+        # A02: research-source legal records are not reachable through the generic international-law routes.
+        assert client.get("/v1/international-law/records?limit=10").json()["items"] == []
+        from app.models import InternationalLawRecord
+        with client.app.state.database.session_factory() as db:
+            by_title = {x.title: {"jurisdiction": x.jurisdiction, "authority_level": x.authority_level, "public": x.public}
+                        for x in db.query(InternationalLawRecord).all()}
+        assert not any(x["public"] for x in by_title.values())
         assert by_title["Obergefell v. Hodges"]["jurisdiction"] == "us-federal"
         assert by_title["Obergefell v. Hodges"]["authority_level"] == "judicial_decision"
         assert by_title["State v. Example"]["jurisdiction"] == "us-state"
@@ -267,7 +284,7 @@ def test_recap_dockets_mark_archive_filings_free_and_never_link_pacer_for_missin
         mock(client, lambda r: httpx.Response(200, json=CL_RECAP))
         assert client.post("/v1/live/connectors/courtlistener.recap-search/ingest", headers=W,
                            json={"parameters": {"query": "Administrative Procedure Act"}}).status_code == 200
-        items = client.get("/v1/research-sources/records?limit=10").json()["items"]
+        items = stored(client)
         by_class = {}
         for item in items:
             by_class.setdefault(item["record_class"], []).append(item)
@@ -326,15 +343,17 @@ def test_govinfo_search_classifies_collections_and_keeps_the_key_out_of_urls(tmp
         req = seen[0]
         assert req.method == "POST" and "api_key" not in str(req.url) and req.headers["x-api-key"] == "gov-test-key"
         assert b"collection:(PLAW OR CFR)" in req.content
-        items = {x["identifiers"]["govinfo_package"]: x for x in client.get("/v1/research-sources/records?limit=10").json()["items"]}
+        items = {x["identifiers"]["govinfo_package"]: x for x in client.get("/v1/research-sources/records?limit=10", headers=S).json()["items"]}
         assert items["PLAW-117publ169"]["record_class"] == "legislation"
         assert items["CFR-2023-title40-vol2"]["record_class"] == "regulation"
-        assert items["CFR-2023-title40-vol2"]["access"]["url"] == \
+        # A05: a search hit is a details page, not verified full text.
+        assert items["CFR-2023-title40-vol2"]["access"] == {**items["CFR-2023-title40-vol2"]["access"], "state": "metadata-only", "url": None}
+        assert items["CFR-2023-title40-vol2"]["metadata"]["details_page_url"] == \
             "https://www.govinfo.gov/app/details/CFR-2023-title40-vol2/CFR-2023-title40-vol2-sec50-1"
         assert items["CREC-2024-01-10"]["record_class"] == "official-document"
         for item in items.values():
             assert "gov-test-key" not in str(item)
-        only_regs = client.get("/v1/research-sources/records?record_class=regulation").json()
+        only_regs = client.get("/v1/research-sources/records?record_class=regulation", headers=S).json()
         assert only_regs["total"] == 1
 
 
@@ -377,25 +396,25 @@ def test_budget_check_and_run_insert_take_a_postgres_advisory_lock_per_group():
         def rollback(self):
             calls.append(("rollback", None))
 
-    def conn(cid, group):
-        return types.SimpleNamespace(id=cid, configuration_json={"request_budget": {"per_day": 125, "shared_budget_group": group}})
+    def conn(cid, group, adapter="courtlistener_search_v4"):
+        return types.SimpleNamespace(id=cid, adapter=adapter,
+                                     configuration_json={"request_budget": {"per_day": 125, "shared_budget_group": group}})
 
     with _budget_lock(FakeDB(), conn("courtlistener.opinions-search", "courtlistener-account")):
         pass
-    with _budget_lock(FakeDB(), conn("courtlistener.recap-search", "courtlistener-account")):
-        pass
+    with _budget_lock(FakeDB(), conn("courtlistener.citation-lookup", "renamed-group", "courtlistener_citation_lookup_v4")):
+        pass  # A03: the account group is fixed in code; a renamed configured group cannot split the account
     assert [c[0] for c in calls] == ["SELECT pg_advisory_xact_lock(:key)"] * 2
     assert calls[0][1] == calls[1][1]  # one lock per provider account, not per connector
     with pytest.raises(RuntimeError):
-        with _budget_lock(FakeDB(), conn("govinfo.search", "govinfo-key")):
+        with _budget_lock(FakeDB(), conn("govinfo.search", "govinfo-key", "govinfo_search_v1")):
             raise RuntimeError("budget reached")
     assert calls[-1] == ("rollback", None) and calls[-2][1] != calls[0][1]
-    no_budget = types.SimpleNamespace(id="x", configuration_json={})
+    no_budget = types.SimpleNamespace(id="x", adapter="fred_series_v1", configuration_json={})
     with _budget_lock(FakeDB(), no_budget):
         pass
     assert len(calls) == 4  # connectors without a budget take no lock
 
 
-def test_legal_adapters_do_not_follow_redirects():
-    src = (Path(__file__).resolve().parents[1] / "app" / "services" / "live_data.py").read_text()
-    assert 'follow_redirects=connector.adapter not in ("courtlistener_search_v4", "courtlistener_citation_lookup_v4", "govinfo_search_v1")' in src
+# (A01) The former source-text redirect check was replaced by behavioural tests with a mocked transport in
+# tests/test_research_sources_remediation_sc_rs01.py.

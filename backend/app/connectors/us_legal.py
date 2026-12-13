@@ -18,7 +18,7 @@ from datetime import datetime
 import hashlib
 import re
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urlsplit
 
 from .adapters import ConnectorAdapter, ConnectorRequest, NormalizedObservation, parse_datetime
 from ..services.research_sources import (
@@ -31,30 +31,67 @@ from ..services.research_sources import (
 
 EXECUTOR_VERSION = "4.21.0+sc-research-sources-01"
 CL_HOST = "www.courtlistener.com"
+CL_STORAGE_HOST = "storage.courtlistener.com"
 CL_API = "/api/rest/v4/"
-CL_ALLOWED = ("search", "opinions", "clusters", "dockets", "docket-entries", "recap-documents", "citation-lookup", "courts")
-CL_FORBIDDEN = ("recap-fetch", "prayers", "recap-query", "recap-email", "recap")  # 'recap' = upload endpoint
 GOVINFO_HOST = "api.govinfo.gov"
 
-CL_RIGHTS = {"license_label": "CourtListener terms (unverified); court opinions are public-domain government edicts",
+# A01 (Codex Phase A): each adapter is bound to ONE exact endpoint — scheme, host, port, method and full path. A prefix
+# match is not enough (``/api/rest/v4/search/../recap-fetch/`` and other resources under the API root are refused),
+# and the same binding is re-checked on every request the HTTP client actually dispatches (see live_data.ingest).
+BOUND_ENDPOINTS: dict[str, tuple[str, str, int, str, bool]] = {
+    # adapter_id: (method, host, port, exact path, query string allowed)
+    "courtlistener_search_v4": ("GET", CL_HOST, 443, CL_API + "search/", True),
+    "courtlistener_citation_lookup_v4": ("POST", CL_HOST, 443, CL_API + "citation-lookup/", False),
+    "govinfo_search_v1": ("POST", GOVINFO_HOST, 443, "/search", False),
+}
+RESEARCH_SOURCE_ADAPTERS = frozenset(BOUND_ENDPOINTS)
+CREDENTIAL_SETTINGS = {"courtlistener_search_v4": "courtlistener_api_token",
+                       "courtlistener_citation_lookup_v4": "courtlistener_api_token",
+                       "govinfo_search_v1": "govinfo_api_key"}
+
+CL_RIGHTS = {"license_label": "CourtListener terms (owner review pending); court opinions are public-domain government edicts",
              "attribution": "CourtListener, Free Law Project", "redistribution": "unknown",
              "terms_reference": "https://www.courtlistener.com/terms/"}
-GOVINFO_RIGHTS = {"license_label": "US Government work (17 U.S.C. 105); third-party material excepted",
+# A05: a GovInfo search hit is metadata about a package/granule. It does not establish which renditions exist or
+# whether the item embeds third-party copyrighted material (GovInfo policies), so SC redistributes metadata only.
+GOVINFO_RIGHTS = {"license_label": "US Government work presumed (17 U.S.C. 105); third-party material not checked for this item",
                   "attribution": "U.S. Government Publishing Office, GovInfo; and the issuing agency",
-                  "redistribution": "allowed", "terms_reference": "https://www.govinfo.gov/about/policies"}
+                  "redistribution": "metadata-only", "terms_reference": "https://www.govinfo.gov/about/policies"}
 
 
 class ProhibitedOperation(ValueError):
     """A request that could incur PACER fees or use a restricted endpoint."""
 
 
+def assert_bound_endpoint(adapter_id: str, method: str, url: str) -> None:
+    """Raise unless (method, url) is exactly the endpoint this adapter is bound to."""
+    binding = BOUND_ENDPOINTS.get(adapter_id)
+    if binding is None:
+        raise ProhibitedOperation(f"adapter {adapter_id!r} has no bound endpoint")
+    want_method, host, port, path, query_ok = binding
+    try:
+        parts = urlsplit(str(url))
+        actual_port = parts.port or (443 if parts.scheme == "https" else None)
+    except ValueError as exc:
+        raise ProhibitedOperation("unparseable endpoint") from exc
+    if (str(method).upper() != want_method or parts.scheme != "https" or parts.hostname != host
+            or actual_port != port or parts.username or parts.password or parts.fragment
+            or parts.path != path or (parts.query and not query_ok)):
+        raise ProhibitedOperation(f"{adapter_id} may only send {want_method} https://{host}{path}")
+
+
 def assert_courtlistener_path(url: str) -> None:
-    parsed = urlparse(url)
-    if parsed.scheme != "https" or parsed.hostname != CL_HOST or not parsed.path.startswith(CL_API):
-        raise ProhibitedOperation("CourtListener requests must target the v4 REST API over https")
-    resource = parsed.path[len(CL_API):].strip("/").split("/", 1)[0]
-    if resource in CL_FORBIDDEN or resource not in CL_ALLOWED:
-        raise ProhibitedOperation(f"CourtListener endpoint '{resource}' is not permitted (no PACER fetches, uploads or prayers)")
+    """Exact CourtListener endpoints only (search, citation lookup); RECAP Fetch, uploads, prayers and every other
+    resource are refused, as are other hosts, ports, schemes, API versions and path tricks."""
+    for adapter_id in ("courtlistener_search_v4", "courtlistener_citation_lookup_v4"):
+        method = BOUND_ENDPOINTS[adapter_id][0]
+        try:
+            assert_bound_endpoint(adapter_id, method, url)
+            return
+        except ProhibitedOperation:
+            continue
+    raise ProhibitedOperation("CourtListener endpoint is not permitted (exact search and citation-lookup endpoints only; "
+                              "no PACER fetches, uploads or prayers)")
 
 
 def _text(value: Any, limit: int = 2000) -> str:
@@ -69,10 +106,27 @@ def _date(value: Any) -> str | None:
 
 
 def _abs(path: Any) -> str:
+    """A CourtListener page URL. Absolute URLs are kept only when they are https on www.courtlistener.com."""
     path = _text(path, 1000)
     if not path:
         return ""
-    return path if path.startswith("https://") else f"https://{CL_HOST}{path if path.startswith('/') else '/' + path}"
+    if "://" in path or path.startswith("//"):
+        parts = urlsplit(path)
+        return path if parts.scheme == "https" and parts.hostname == CL_HOST and not parts.port else ""
+    return f"https://{CL_HOST}{path if path.startswith('/') else '/' + path}"
+
+
+_RECAP_FILE = re.compile(r"^recap/[A-Za-z0-9._\-]+(?:/[A-Za-z0-9._\-]+)*\.pdf$")
+
+
+def _free_archive_url(filepath_local: Any) -> str:
+    """The free RECAP archive copy of a filing (storage.courtlistener.com/recap/...pdf), or '' when the provider path
+    is not a plain archive path. Never a PACER/CM-ECF link."""
+    path = _text(filepath_local, 1000).lstrip("/")
+    if not _RECAP_FILE.fullmatch(path) or ".." in path:
+        return ""
+    url = f"https://{CL_STORAGE_HOST}/{path}"
+    return "" if is_fee_bearing_url(url) else url
 
 
 def _record(*, provider_id: str, record_class: RecordClass, title: str, identifiers: dict[str, str], issued: str | None,
@@ -154,7 +208,9 @@ class CourtListenerSearchAdapter(ConnectorAdapter):
         if result_type not in ("o", "r"):
             raise ValueError("result_type must be o (opinions) or r (RECAP dockets)")
         url = connector.base_url
-        assert_courtlistener_path(url)
+        assert_bound_endpoint(self.adapter_id, "GET", url)
+        if urlsplit(url).query:
+            raise ProhibitedOperation("the connector base URL must not carry a query string")
         if not settings.courtlistener_api_token:
             raise ValueError("CourtListener token is not configured")
         params = {"q": query, "type": result_type, "order_by": parameters.get("order_by", "score desc")}
@@ -202,6 +258,8 @@ class CourtListenerSearchAdapter(ConnectorAdapter):
                          "reporter_citation": cites[0] if cites else ""},
             issued=filed,
             metadata={"court": court, "court_id": court_id, "docket_number": _text(row.get("docketNumber"), 200),
+                      # A06: the provider's own court citation string (e.g. "D.D.C."), never derived from court_id.
+                      "court_citation_string": _text(row.get("court_citation_string"), 80),
                       "citations": cites, "precedential_status": _text(row.get("status"), 80),
                       "judges": _text(row.get("judge"), 500), "record_url": url},
             access={"state": AccessState.full_text_public.value if url else AccessState.metadata_only.value,
@@ -232,6 +290,7 @@ class CourtListenerSearchAdapter(ConnectorAdapter):
             provider_id="provider:courtlistener-recap", record_class=RecordClass.court_docket, title=case,
             identifiers={"courtlistener_docket": docket_id}, issued=filed,
             metadata={"court": court, "court_id": court_id, "docket_number": number, "record_url": url, "case_name": case,
+                      "court_citation_string": _text(row.get("court_citation_string"), 80),
                       "assigned_to": _text(row.get("assignedTo"), 300), "cause": _text(row.get("cause"), 300)},
             access={"state": AccessState.metadata_only.value, "url": None, "basis": "Docket metadata from the RECAP archive"},
             rights=CL_RIGHTS, endpoint=endpoint, retrieved_at=retrieved_at, sha=sha,
@@ -242,10 +301,9 @@ class CourtListenerSearchAdapter(ConnectorAdapter):
         for doc in row.get("recap_documents") or []:
             if not isinstance(doc, dict) or not doc.get("id"):
                 continue
-            available = bool(doc.get("is_available")) and bool(doc.get("filepath_local"))
-            file_url = f"https://storage.courtlistener.com/{_text(doc.get('filepath_local'), 1000).lstrip('/')}" if available else ""
-            if file_url and is_fee_bearing_url(file_url):
-                file_url, available = "", False
+            # A01: the free path is the RECAP archive copy only; anything else is "not in archive" and is never fetched.
+            file_url = _free_archive_url(doc.get("filepath_local")) if doc.get("is_available") is True else ""
+            available = bool(file_url)
             entry = _text(doc.get("entry_number") or doc.get("document_number"), 40)
             title = _text(doc.get("short_description") or doc.get("description"), 1000) or f"Docket entry {entry}"
             filing = _record(
@@ -254,6 +312,7 @@ class CourtListenerSearchAdapter(ConnectorAdapter):
                              "courtlistener_docket": docket_id},
                 issued=_date(doc.get("entry_date_filed")) or filed,
                 metadata={"court": court, "court_id": court_id, "docket_number": number, "entry_number": entry, "case_name": case,
+                          "court_citation_string": _text(row.get("court_citation_string"), 80),
                           "document_type": _text(doc.get("document_type"), 40), "page_count": doc.get("page_count"),
                           "record_url": _abs(doc.get("absolute_url"))},
                 access={"state": (AccessState.filing_available_free if available else AccessState.filing_not_in_archive).value,
@@ -276,7 +335,7 @@ class CourtListenerCitationLookupAdapter(ConnectorAdapter):
         text = str(self._required(parameters, "text"))
         if len(text) > 64000:
             raise ValueError("Citation lookup text is limited to 64,000 characters")
-        assert_courtlistener_path(connector.base_url)
+        assert_bound_endpoint(self.adapter_id, "POST", connector.base_url)
         if not settings.courtlistener_api_token:
             raise ValueError("CourtListener token is not configured")
         return ConnectorRequest(method="POST", url=connector.base_url, data={"text": text}, headers={
@@ -305,6 +364,7 @@ class CourtListenerCitationLookupAdapter(ConnectorAdapter):
                        "caseName": cluster.get("case_name") or cluster.get("caseName"),
                        "dateFiled": cluster.get("date_filed") or cluster.get("dateFiled"),
                        "court_id": cluster.get("court_id") or "", "court": cluster.get("court") or "",
+                       "court_citation_string": cluster.get("court_citation_string") or "",
                        "citation": cites or [row.get("citation")], "absolute_url": cluster.get("absolute_url"),
                        "status": cluster.get("precedential_status")}
                 if not hit["court_id"]:
@@ -332,6 +392,62 @@ GOVINFO_COLLECTIONS: dict[str, tuple[RecordClass, str, str]] = {
 }
 
 
+# A06: legal citation identifiers derived ONLY from GovInfo's documented package/granule id formats. An id that does
+# not match a pattern yields no identifier and the record says its citation is incomplete (nothing is guessed).
+_PLAW = re.compile(r"^PLAW-(\d{2,3})(publ|pvtl)(\d{1,4})$")
+_BILL = re.compile(r"^BILLS-(\d{2,3})(hr|s|hjres|sjres|hconres|sconres|hres|sres)(\d{1,5})([a-z]{2,5})$")
+_STATUTE_GRANULE = re.compile(r"^STATUTE-(\d{1,3})-Pg(\d{1,5})(?:-[A-Za-z0-9]+)*$")
+_USC_GRANULE = re.compile(r"^USCODE-(\d{4})-title(\d{1,2}[A-Za-z]?)-(?:[A-Za-z0-9]+-)*sec([0-9]+[A-Za-z0-9]*(?:-[0-9A-Za-z]+)*)$")
+_CFR_GRANULE = re.compile(r"^CFR-(\d{4})-title(\d{1,2})-vol\d{1,3}-sec(\d{1,4})-(\d{1,5}[A-Za-z]?)$")
+_FR_DOC = re.compile(r"^(\d{4})-(\d{4,6})$")
+_BILL_LABEL = {"hr": "H.R.", "s": "S.", "hjres": "H.J. Res.", "sjres": "S.J. Res.", "hconres": "H. Con. Res.",
+               "sconres": "S. Con. Res.", "hres": "H. Res.", "sres": "S. Res."}
+
+
+def _ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def govinfo_legal_citation(collection: str, package: str, granule: str) -> dict[str, Any]:
+    """``identifiers`` (dedup-safe, edition-specific where the publication is annual), ``legal_kind``,
+    ``legal_citation`` (the citation core, e.g. ``Pub. L. No. 117-169``) and ``citation_status``/``citation_missing``."""
+    code = collection.upper()
+    if code == "PLAW" and (m := _PLAW.fullmatch(package)):
+        congress, kind, number = int(m.group(1)), m.group(2), int(m.group(3))
+        key = "public_law" if kind == "publ" else "private_law"
+        label = "Pub. L. No." if kind == "publ" else "Priv. L. No."
+        return {"identifiers": {key: f"{congress}-{number}"}, "legal_kind": "public-law" if kind == "publ" else "private-law",
+                "legal_citation": f"{label} {congress}-{number}", "citation_status": "complete", "citation_missing": []}
+    if code == "BILLS" and (m := _BILL.fullmatch(package)):
+        congress, kind, number, version = int(m.group(1)), m.group(2), int(m.group(3)), m.group(4)
+        return {"identifiers": {"bill": f"{congress}-{kind}-{number}-{version}"}, "legal_kind": "bill",
+                "legal_citation": f"{_BILL_LABEL[kind]} {number}, {_ordinal(congress)} Cong.", "bill_version": version,
+                "citation_status": "complete", "citation_missing": []}
+    if code == "STATUTE" and (m := _STATUTE_GRANULE.fullmatch(granule)):
+        return {"identifiers": {"statutes_at_large": f"{int(m.group(1))}-{int(m.group(2))}"}, "legal_kind": "statute",
+                "legal_citation": f"{int(m.group(1))} Stat. {int(m.group(2))}", "citation_status": "complete", "citation_missing": []}
+    if code == "USCODE" and (m := _USC_GRANULE.fullmatch(granule)):
+        year, title, section = m.group(1), m.group(2), m.group(3)
+        return {"identifiers": {"usc_section": f"{title} USC {section} ({year} ed.)"}, "legal_kind": "usc",
+                "legal_citation": f"{title} U.S.C. § {section}", "code_edition": year,
+                "citation_status": "complete", "citation_missing": []}
+    if code in ("CFR",) and (m := _CFR_GRANULE.fullmatch(granule)):
+        year, title, part, sec = m.group(1), m.group(2), m.group(3), m.group(4)
+        return {"identifiers": {"cfr_section": f"{title} CFR {part}.{sec} ({year})"}, "legal_kind": "cfr",
+                "legal_citation": f"{title} C.F.R. § {part}.{sec}", "code_edition": year,
+                "citation_status": "complete", "citation_missing": []}
+    if code == "FR" and (m := _FR_DOC.fullmatch(granule)):
+        # A Federal Register citation needs volume and first page, which a search hit does not carry.
+        return {"identifiers": {"fr_doc_number": granule}, "legal_kind": "federal-register", "legal_citation": "",
+                "citation_status": "incomplete", "citation_missing": ["federal-register-volume", "federal-register-page"]}
+    kinds = {"PLAW": "public-law", "BILLS": "bill", "STATUTE": "statute", "USCODE": "usc", "CFR": "cfr", "ECFR": "cfr",
+             "FR": "federal-register", "USCOURTS": "case"}
+    if code in kinds:
+        return {"identifiers": {}, "legal_kind": kinds[code], "legal_citation": "", "citation_status": "incomplete",
+                "citation_missing": ["provider-identifier-not-recognised"]}
+    return {"identifiers": {}, "legal_kind": "", "legal_citation": "", "citation_status": "not-applicable", "citation_missing": []}
+
+
 class GovInfoSearchAdapter(ConnectorAdapter):
     adapter_id = "govinfo_search_v1"
 
@@ -341,8 +457,7 @@ class GovInfoSearchAdapter(ConnectorAdapter):
         collections = [c for c in (parameters.get("collections") or []) if c in allowed]
         if collections:
             query = f"({query}) AND collection:({' OR '.join(collections)})"
-        if urlparse(connector.base_url).hostname != GOVINFO_HOST:
-            raise ValueError("GovInfo connector must target api.govinfo.gov")
+        assert_bound_endpoint(self.adapter_id, "POST", connector.base_url)
         if not settings.govinfo_api_key:
             raise ValueError("GovInfo API key is not configured")
         page_size = min(max(int(parameters.get("limit", 20)), 1), 100)
@@ -378,21 +493,40 @@ class GovInfoSearchAdapter(ConnectorAdapter):
             authors = [a for a in (row.get("governmentAuthor") or []) if isinstance(a, str) and a.strip()]
             body = authors[0] if authors else "U.S. Government Publishing Office"
             details = f"https://www.govinfo.gov/app/details/{package}" + (f"/{granule}" if granule else "")
+            legal = govinfo_legal_citation(code, package, granule)
             metadata = {"collection": code, "issuing_body": body, "government_authors": authors[:10], "record_url": details,
-                        "last_modified": _text(row.get("lastModified"), 40)}
+                        "details_page_url": details, "renditions": "not-verified",
+                        "result_level": "granule" if granule else "package",
+                        "third_party_rights": "not-checked", "last_modified": _text(row.get("lastModified"), 40),
+                        "legal_kind": legal["legal_kind"], "legal_citation": legal["legal_citation"],
+                        "citation_status": legal["citation_status"], "citation_missing": legal["citation_missing"],
+                        "code_edition": legal.get("code_edition"), "bill_version": legal.get("bill_version")}
             if record_class == RecordClass.judicial_opinion:
                 metadata["court"] = body
             record = _record(
                 provider_id="provider:govinfo", record_class=record_class, title=title,
-                identifiers={"govinfo_package": package, "govinfo_granule": granule}, issued=issued, metadata=metadata,
-                access={"state": AccessState.full_text_public.value, "url": details,
-                        "basis": "GovInfo publishes the official text for every package"},
+                identifiers={"govinfo_package": package, "govinfo_granule": granule, **legal["identifiers"]},
+                issued=issued, metadata=metadata,
+                # A05: a search hit proves a details page exists, not which renditions are available or their rights.
+                access={"state": AccessState.metadata_only.value, "url": None,
+                        "basis": "GovInfo search hit: details page only; renditions and third-party rights not verified"},
                 rights=GOVINFO_RIGHTS, endpoint=connector.base_url, retrieved_at=retrieved_at, sha=sha,
                 contributors=[{"role": "issuing-body", "literal": a} for a in authors[:10]])
             published = parse_datetime(issued, default=retrieved_at) if issued else retrieved_at
+            symbol = legal["legal_citation"] or granule or package
             return _observation(record, metric="us_official_document", record_type=record_type, authority=authority,
-                                issuing_body=body, jurisdiction="us-federal", symbol=granule or package,
-                                citation=f"{title} ({package})", published=published, retrieved_at=retrieved_at, raw=row)
+                                issuing_body=body, jurisdiction="us-federal", symbol=symbol,
+                                citation=(f"{title}, {legal['legal_citation']}" if legal["legal_citation"] else f"{title} ({package})"),
+                                published=published, retrieved_at=retrieved_at, raw=row)
+
+
+# A03: CourtListener's citation lookup has its own content-level throttle (citations, not requests). The pre-dispatch
+# count is deliberately generous (it over-counts rather than under-counts) so a request cannot exceed the cap.
+_CANDIDATE_CITATION = re.compile(r"\b\d{1,4}\s+[A-Z][A-Za-z0-9.'&]*(?:\s+[A-Za-z0-9.'&]+){0,4}?\s+\d{1,5}\b")
+
+
+def candidate_citation_count(text: str) -> int:
+    return len(_CANDIDATE_CITATION.findall(text or ""))
 
 
 US_LEGAL_ADAPTERS: dict[str, ConnectorAdapter] = {

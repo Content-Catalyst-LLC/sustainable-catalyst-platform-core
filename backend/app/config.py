@@ -82,6 +82,11 @@ class Settings:
     research_sources_govinfo: bool = False
     courtlistener_api_token: str = ""
     govinfo_api_key: str = ""
+    # A02: credentialed research-source ingestion needs an operator credential (separate from the generic write key,
+    # never waived outside production); research-source read routes need a service credential (not public reads).
+    # Both fail closed when unset.
+    research_sources_operator_key: str = ""
+    research_sources_service_key: str = ""
     reliefweb_appname: str = ""
     hdx_hapi_app_identifier: str = ""
     uhri_api_url: str = ""
@@ -375,6 +380,8 @@ class Settings:
             research_sources_govinfo=_bool("SC_CORE_RESEARCH_SOURCES_GOVINFO", False),
             courtlistener_api_token=_secret("SC_CORE_COURTLISTENER_API_TOKEN"),
             govinfo_api_key=_secret("SC_CORE_GOVINFO_API_KEY"),
+            research_sources_operator_key=_secret("SC_CORE_RESEARCH_SOURCES_OPERATOR_KEY"),
+            research_sources_service_key=_secret("SC_CORE_RESEARCH_SOURCES_SERVICE_KEY"),
             reliefweb_appname=os.getenv("SC_CORE_RELIEFWEB_APPNAME", "").strip(),
             hdx_hapi_app_identifier=os.getenv(
                 "SC_CORE_HDX_HAPI_APP_IDENTIFIER",
