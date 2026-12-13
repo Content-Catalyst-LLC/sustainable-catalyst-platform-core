@@ -122,10 +122,26 @@ def _reject(payload: Any, row: Any, exc: Exception) -> None:
         payload.setdefault("_sc_rejected", []).append({"id": str(ident or ""), "reason": str(exc)[:500]})
 
 
+# Federal district/bankruptcy court ids are a state code + optional division letter + d (district) / b (bankruptcy).
+# A bare state code + d/b is federal only for single-district states ("ind" is Indiana's state supreme court, not a
+# district: Indiana's districts are innd/insd).
+_SINGLE_DISTRICT = {"ak", "az", "co", "ct", "de", "dc", "hi", "id", "ks", "me", "md", "ma", "mn", "mt", "ne", "nv", "nh",
+                    "nj", "nm", "nd", "or", "ri", "sc", "sd", "ut", "vt", "wy", "pr", "gu", "vi", "nmi"}
+_STATES = _SINGLE_DISTRICT | {"al", "ar", "ca", "fl", "ga", "il", "in", "ia", "ky", "la", "mi", "ms", "mo", "ny", "nc",
+                              "oh", "ok", "pa", "tn", "tx", "va", "wa", "wv", "wi"}
+_FEDERAL_FIXED = re.compile(r"scotus|ca\d{1,2}|cadc|cafc|cit|uscfc|jpml|bap\d{1,2}|armfor|cavc|tax|cc|com|ccpa|cusc")
+
+
 def _jurisdiction(court_id: str) -> str:
-    # CourtListener federal court ids: scotus, ca1..ca11, cadc, cafc, district (e.g. nysd), bankruptcy (e.g. nysb)...
-    federal = re.fullmatch(r"scotus|ca\d{1,2}|cadc|cafc|cit|uscfc|jpml|[a-z]{2,4}(d|b)|bap\d{1,2}|armfor|cavc|tax", court_id or "")
-    return "us-federal" if federal else "us-state"
+    cid = (court_id or "").lower()
+    if not cid or cid == "unknown":
+        return "us"
+    if _FEDERAL_FIXED.fullmatch(cid):
+        return "us-federal"
+    m = re.fullmatch(r"([a-z]{2,3}?)([nsewmc]?)([db])", cid)
+    if m and m.group(1) in _STATES and (m.group(2) or m.group(1) in _SINGLE_DISTRICT):
+        return "us-federal"
+    return "us-state"
 
 
 class CourtListenerSearchAdapter(ConnectorAdapter):

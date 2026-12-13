@@ -167,6 +167,15 @@ def test_courtlistener_allowed_read_paths_and_host_pinning():
             assert_courtlistener_path(url)
 
 
+@pytest.mark.parametrize("court,expected", [("scotus", "us-federal"), ("ca9", "us-federal"), ("cadc", "us-federal"),
+                                            ("nysd", "us-federal"), ("dcd", "us-federal"), ("mdd", "us-federal"),
+                                            ("innd", "us-federal"), ("nysb", "us-federal"), ("ind", "us-state"),
+                                            ("md", "us-state"), ("cal", "us-state"), ("ohio", "us-state"), ("", "us")])
+def test_jurisdiction_classification(court, expected):
+    from app.connectors.us_legal import _jurisdiction
+    assert _jurisdiction(court) == expected
+
+
 def test_no_adapter_source_mentions_a_pacer_purchase_route():
     import inspect
     import app.connectors.us_legal as module
