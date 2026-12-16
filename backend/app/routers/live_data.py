@@ -8,7 +8,8 @@ from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session
 
 from ..connectors import ADAPTERS
-from ..dependencies import get_session, require_read, require_write
+from ..connectors.us_legal import RESEARCH_SOURCE_ADAPTERS
+from ..dependencies import get_session, require_read, require_research_operator, require_write
 from ..models import LiveDataConnector, LiveDataSource
 from ..public_api_auth import PublicApiContext, require_public_scope
 from ..schemas import (
@@ -217,6 +218,8 @@ def create_connector(
             raise HTTPException(status_code=422, detail="The connector source does not pass the free-source gate.")
     if payload.adapter not in ADAPTERS:
         raise HTTPException(status_code=422, detail="Unknown connector adapter.")
+    if payload.adapter in RESEARCH_SOURCE_ADAPTERS:
+        require_research_operator(request)  # A02/A03: research connectors (and their budgets) are operator-managed
     data = payload.model_dump()
     configuration = data.pop("configuration")
     data["base_url"] = str(data["base_url"])
@@ -237,6 +240,8 @@ def update_connector(
 ):
     record = get_connector_or_404(db, connector_id)
     data = payload.model_dump(exclude_unset=True)
+    if record.adapter in RESEARCH_SOURCE_ADAPTERS or data.get("adapter") in RESEARCH_SOURCE_ADAPTERS:
+        require_research_operator(request)  # A02/A03: research connectors (and their budgets) are operator-managed
     configuration = data.pop("configuration", None)
     if data.get("base_url") is not None:
         data["base_url"] = str(data["base_url"])
@@ -270,6 +275,11 @@ async def ingest_connector(
     request: Request,
     db: Session = Depends(get_session),
 ):
+    connector = get_connector_or_404(db, connector_id)
+    operator_authorized = False
+    if connector.adapter in RESEARCH_SOURCE_ADAPTERS:
+        require_research_operator(request)  # A02: credentialed ingestion needs the operator credential
+        operator_authorized = True
     try:
         return await request.app.state.live_data_runtime.ingest(
             db,
@@ -277,9 +287,11 @@ async def ingest_connector(
             parameters=payload.parameters,
             requested_by=payload.requested_by,
             run_type=payload.run_type,
+            operator_authorized=operator_authorized,
         )
     except LiveDataRuntimeError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+        headers = {"Retry-After": str(exc.retry_after)} if getattr(exc, "retry_after", None) else None
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail, headers=headers) from exc
 
 
 @router.get("/runs", response_model=dict, dependencies=[Depends(require_read)])

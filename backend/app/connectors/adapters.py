@@ -1671,3 +1671,9 @@ ADAPTERS: dict[str, ConnectorAdapter] = {
         FaostatDataAdapter(),
     )
 }
+
+
+# SC-RESEARCH-SOURCES-01: US legal and official-document adapters (registered here; connectors seeded only when enabled).
+from .us_legal import US_LEGAL_ADAPTERS  # noqa: E402
+
+ADAPTERS.update(US_LEGAL_ADAPTERS)

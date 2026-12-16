@@ -26,8 +26,9 @@ AUTHORITY_TAXONOMY = {
 
 
 def get_record_or_404(db: Session, record_id: str, *, public_only: bool = False) -> InternationalLawRecord:
+    from .live_data import is_research_connector  # A02: research-source legal records use their own service routes
     record = db.get(InternationalLawRecord, record_id)
-    if record is None or (public_only and not record.public):
+    if record is None or (public_only and not record.public) or is_research_connector(db, record.connector_id):
         raise HTTPException(status_code=404, detail="International-law record not found.")
     return record
 
@@ -48,7 +49,8 @@ def list_records(
     limit: int = 100,
     offset: int = 0,
 ) -> tuple[list[InternationalLawRecord], int]:
-    filters = []
+    from .live_data import research_connector_ids
+    filters = [InternationalLawRecord.connector_id.not_in(research_connector_ids())]
     if record_type:
         filters.append(InternationalLawRecord.record_type == record_type)
     if authority_level:
