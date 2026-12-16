@@ -55,35 +55,55 @@ def _research_rows(db: Session):
     return select(LiveDataObservation).where(LiveDataObservation.domain == "legal_us")
 
 
+SCAN_BATCH = 500
+SCAN_CAP = 5000  # rows examined per listing; the response says when the scan stopped early
+
+
 @router.get("/records", dependencies=GATES)
 def records(
     request: Request,
     q: str = Query(default="", max_length=300),
-    record_class: RecordClass | None = None,
+    record_class: list[RecordClass] | None = Query(default=None),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=10000),
     db: Session = Depends(get_session),
 ):
-    """Persisted records only (no provider call). Text match on title; newest first."""
+    """Persisted records only (no provider call). Text match on title; newest retrieval first.
+
+    A07: one item per record id (the newest stored copy wins, whichever connector or run stored it), and the class
+    filter and serving decision are applied BEFORE pagination, so a page never loses matches to a candidate limit.
+    ``record_class`` may be repeated to ask for several classes."""
     stmt = _research_rows(db)
     terms = [t for t in q.split() if len(t) >= 2][:8]
     if terms:
         stmt = stmt.where(*[LiveDataObservation.value_text.ilike(f"%{t.replace('%', '').replace('_', '')}%") for t in terms])
-    rows = db.scalars(stmt.order_by(LiveDataObservation.observed_at.desc()).limit(500)).all()
+    stmt = stmt.order_by(LiveDataObservation.retrieved_at.desc(), LiveDataObservation.id)
+    wanted = {c.value for c in record_class or []}
     settings = request.app.state.settings
-    items, withheld = [], {}
-    for row in rows:
-        record, reason = serving_decision((row.metadata_json or {}).get("research_source_record"), settings)
-        if record is None:
-            withheld[reason] = withheld.get(reason, 0) + 1
-            continue
-        if record_class and record.get("record_class") != record_class.value:
-            continue
-        items.append(record)
+    items, withheld, seen, scanned = [], {}, set(), 0
+    while scanned < SCAN_CAP:
+        rows = db.scalars(stmt.offset(scanned).limit(SCAN_BATCH)).all()
+        if not rows:
+            break
+        scanned += len(rows)
+        for row in rows:
+            if row.source_record_id in seen:
+                continue  # an older copy of a record already decided
+            seen.add(row.source_record_id)
+            record, reason = serving_decision((row.metadata_json or {}).get("research_source_record"), settings)
+            if record is None:
+                withheld[reason] = withheld.get(reason, 0) + 1
+                continue
+            if wanted and record.get("record_class") not in wanted:
+                continue
+            items.append(record)
+        if len(rows) < SCAN_BATCH:
+            break
     page = items[offset:offset + limit]
     return JSONResponse({"contract": "sc.core.research-source-record.v1", "contract_revision": RECORD_CONTRACT_REVISION,
-                         "query": q, "total": len(items), "limit": limit, "offset": offset, "items": page,
-                         "withheld": withheld, "provider_called": False}, headers=HEADERS)
+                         "query": q, "record_class": sorted(wanted), "total": len(items), "limit": limit,
+                         "offset": offset, "items": page, "withheld": withheld, "scan_truncated": scanned >= SCAN_CAP,
+                         "provider_called": False}, headers=HEADERS)
 
 
 @router.get("/records/{record_id}", dependencies=GATES)

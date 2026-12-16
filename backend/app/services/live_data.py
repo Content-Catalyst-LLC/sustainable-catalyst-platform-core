@@ -210,6 +210,27 @@ def _retry_after_seconds(header: str | None, now: datetime) -> int:
     return max(1, min(seconds, UPSTREAM_MAX_COOLDOWN_SECONDS))
 
 
+_HOP_HEADERS = {"content-encoding", "content-length", "transfer-encoding"}
+
+
+async def _bounded_research_request(client: httpx.AsyncClient, request, params: dict, max_bytes: int) -> httpx.Response:
+    """A08: research adapters stream the body and stop at the byte cap, instead of buffering it and checking after.
+    A declared Content-Length over the cap is refused before any body is read."""
+    async with client.stream(request.method, request.url, params=params, headers=request.headers,
+                             json=request.json_body, data=request.data) as streamed:
+        declared = streamed.headers.get("content-length", "")
+        if declared.isdigit() and int(declared) > max_bytes:
+            raise LiveDataRuntimeError(f"Upstream response exceeded the {max_bytes}-byte connector limit.", 502)
+        chunks, size = [], 0
+        async for chunk in streamed.aiter_bytes():
+            size += len(chunk)
+            if size > max_bytes:
+                raise LiveDataRuntimeError(f"Upstream response exceeded the {max_bytes}-byte connector limit.", 502)
+            chunks.append(chunk)
+        headers = [(k, v) for k, v in streamed.headers.multi_items() if k.lower() not in _HOP_HEADERS]
+        return httpx.Response(streamed.status_code, headers=headers, content=b"".join(chunks), request=streamed.request)
+
+
 @contextmanager
 def _budget_lock(db: Session, connector: LiveDataConnector):
     """Serialize budget check + run insert per budget group: a process lock everywhere, plus a transaction-scoped
@@ -233,10 +254,11 @@ def _budget_lock(db: Session, connector: LiveDataConnector):
 
 
 class LiveDataRuntimeError(RuntimeError):
-    def __init__(self, detail: str, status_code: int = 400):
+    def __init__(self, detail: str, status_code: int = 400, *, retry_after: int | None = None):
         super().__init__(detail)
         self.detail = detail
         self.status_code = status_code
+        self.retry_after = retry_after  # A08: seconds, for 429 responses (throttled, budget reached)
 
 
 class LiveDataRuntime:
@@ -338,7 +360,8 @@ class LiveDataRuntime:
                     continue
                 if until_at > now:
                     raise LiveDataRuntimeError(
-                        f"Provider is throttling this account; retry after {until_at.isoformat()}.", 429)
+                        f"Provider is throttling this account; retry after {until_at.isoformat()}.", 429,
+                        retry_after=max(1, int((until_at - now).total_seconds())))
         for key, seconds in _WINDOWS:
             limit = budget.get(key)
             if not limit:
@@ -348,7 +371,8 @@ class LiveDataRuntime:
                 counted, LiveDataIngestionRun.started_at >= since)) or 0
             if used >= int(limit):
                 raise LiveDataRuntimeError(
-                    f"Provider request budget reached ({key.replace('_', ' ')}: {limit}). Try again later.", 429)
+                    f"Provider request budget reached ({key.replace('_', ' ')}: {limit}). Try again later.", 429,
+                    retry_after=seconds)
         cap = budget.get("citations_per_minute")
         if cap and citations:
             recent = db.scalars(select(LiveDataIngestionRun).where(
@@ -356,7 +380,7 @@ class LiveDataRuntime:
             used = sum(int((r.details_json or {}).get("citations_submitted") or 0) for r in recent)
             if used + citations > int(cap):
                 raise LiveDataRuntimeError(
-                    f"Citation lookup budget reached (citations per minute: {cap}). Try again later.", 429)
+                    f"Citation lookup budget reached (citations per minute: {cap}). Try again later.", 429, retry_after=60)
 
     async def ingest(
         self,
@@ -440,6 +464,7 @@ class LiveDataRuntime:
             request_params = {key: value for key, value in request.params.items() if value is not None}
             timeout = min(connector.timeout_seconds, self.settings.live_data_timeout_seconds)
             limits = httpx.Limits(max_connections=10, max_keepalive_connections=5)
+            max_bytes = min(connector.max_response_bytes, self.settings.live_data_max_response_bytes)
             async with httpx.AsyncClient(
                 timeout=timeout,
                 # SC-RESEARCH-SOURCES-01: legal adapters never follow redirects and every dispatch is re-bound.
@@ -448,14 +473,17 @@ class LiveDataRuntime:
                 transport=self.transport,
                 limits=limits,
             ) as client:
-                response = await client.request(
-                    request.method,
-                    request.url,
-                    params=request_params,
-                    headers=request.headers,
-                    json=request.json_body,
-                    data=request.data,
-                )
+                if research:
+                    response = await _bounded_research_request(client, request, request_params, max_bytes)
+                else:
+                    response = await client.request(
+                        request.method,
+                        request.url,
+                        params=request_params,
+                        headers=request.headers,
+                        json=request.json_body,
+                        data=request.data,
+                    )
             run.http_status = response.status_code
             if research:
                 run.details_json = {**(run.details_json or {}), "dispatches": dispatched}
@@ -463,8 +491,12 @@ class LiveDataRuntime:
                     wait = _retry_after_seconds(response.headers.get("retry-after"), utcnow())
                     run.details_json = {**run.details_json,
                                         "throttled_until": (utcnow() + timedelta(seconds=wait)).isoformat()}
+                    # A08: throttled is not "unavailable": the caller gets 429 with the provider's wait.
+                    raise LiveDataRuntimeError("Provider throttled this request; retry later.", 429, retry_after=wait)
+                if response.status_code >= 500:
+                    raise LiveDataRuntimeError(f"Provider unavailable (HTTP {response.status_code}).", 503,
+                                               retry_after=UPSTREAM_DEFAULT_COOLDOWN_SECONDS)
             response.raise_for_status()
-            max_bytes = min(connector.max_response_bytes, self.settings.live_data_max_response_bytes)
             if len(response.content) > max_bytes:
                 raise LiveDataRuntimeError(
                     f"Upstream response exceeded the {max_bytes}-byte connector limit.", 502

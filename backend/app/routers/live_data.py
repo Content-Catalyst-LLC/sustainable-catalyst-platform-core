@@ -290,7 +290,8 @@ async def ingest_connector(
             operator_authorized=operator_authorized,
         )
     except LiveDataRuntimeError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+        headers = {"Retry-After": str(exc.retry_after)} if getattr(exc, "retry_after", None) else None
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail, headers=headers) from exc
 
 
 @router.get("/runs", response_model=dict, dependencies=[Depends(require_read)])

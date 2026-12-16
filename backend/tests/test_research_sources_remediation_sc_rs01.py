@@ -416,7 +416,8 @@ def test_upstream_429_stops_dispatch_until_retry_after(tmp_path, monkeypatch, re
     with make_client(tmp_path, monkeypatch) as client:
         enable(client, "govinfo.search")
         mock(client, lambda r: httpx.Response(429, headers={"retry-after": retry_after} if retry_after else {}), seen)
-        assert ingest(client, "govinfo.search", {"query": "x"}).status_code == 502
+        throttled = ingest(client, "govinfo.search", {"query": "x"})  # A08: throttled is 429, not 502 "unavailable"
+        assert throttled.status_code == 429 and throttled.headers["retry-after"] == str(wait)
         clock.at = T0 + timedelta(seconds=wait - 1)
         refused = ingest(client, "govinfo.search", {"query": "x"})
         assert refused.status_code == 429 and "throttling" in refused.json()["detail"] and len(seen) == 1
