@@ -8,6 +8,18 @@ def _bool(name: str, default: bool) -> bool:
         return default
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
+def _secret(name: str) -> str:
+    """A credential from ``NAME`` or from the file named by ``NAME_FILE`` (never logged, never defaulted)."""
+    value = os.getenv(name, "").strip()
+    path = os.getenv(name + "_FILE", "").strip()
+    if not value and path:
+        try:
+            with open(path, encoding="utf-8") as handle:
+                value = handle.read().strip()
+        except OSError:
+            value = ""
+    return value
+
 def _int(name: str, default: int) -> int:
     raw = os.getenv(name)
     if raw is None:
@@ -63,6 +75,18 @@ class Settings:
     live_data_max_response_bytes: int = 12582912
     live_data_raw_payload_max_bytes: int = 1048576
     fred_api_key: str = ""
+    # SC-RESEARCH-SOURCES-01: external research sources (US legal/official). Off by default; credentials by
+    # environment or *_FILE secret reference only.
+    research_sources_enabled: bool = False
+    research_sources_courtlistener: bool = False  # CourtListener opinions + RECAP archive + citation lookup
+    research_sources_govinfo: bool = False
+    courtlistener_api_token: str = ""
+    govinfo_api_key: str = ""
+    # A02: credentialed research-source ingestion needs an operator credential (separate from the generic write key,
+    # never waived outside production); research-source read routes need a service credential (not public reads).
+    # Both fail closed when unset.
+    research_sources_operator_key: str = ""
+    research_sources_service_key: str = ""
     reliefweb_appname: str = ""
     hdx_hapi_app_identifier: str = ""
     uhri_api_url: str = ""
@@ -351,6 +375,13 @@ class Settings:
                 1024, min(_int("SC_CORE_LIVE_DATA_RAW_PAYLOAD_MAX_BYTES", 1048576), 10485760)
             ),
             fred_api_key=os.getenv("SC_CORE_FRED_API_KEY", "").strip(),
+            research_sources_enabled=_bool("SC_CORE_RESEARCH_SOURCES_ENABLED", False),
+            research_sources_courtlistener=_bool("SC_CORE_RESEARCH_SOURCES_COURTLISTENER", False),
+            research_sources_govinfo=_bool("SC_CORE_RESEARCH_SOURCES_GOVINFO", False),
+            courtlistener_api_token=_secret("SC_CORE_COURTLISTENER_API_TOKEN"),
+            govinfo_api_key=_secret("SC_CORE_GOVINFO_API_KEY"),
+            research_sources_operator_key=_secret("SC_CORE_RESEARCH_SOURCES_OPERATOR_KEY"),
+            research_sources_service_key=_secret("SC_CORE_RESEARCH_SOURCES_SERVICE_KEY"),
             reliefweb_appname=os.getenv("SC_CORE_RELIEFWEB_APPNAME", "").strip(),
             hdx_hapi_app_identifier=os.getenv(
                 "SC_CORE_HDX_HAPI_APP_IDENTIFIER",

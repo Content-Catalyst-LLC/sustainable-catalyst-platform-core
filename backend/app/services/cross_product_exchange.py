@@ -154,6 +154,10 @@ def resolve_subject(db: Session, subject_type: str, subject_id: str) -> Any:
     row = db.get(model, subject_id)
     if row is None:
         raise ValueError("Canonical subject does not exist.")
+    from .live_data import is_research_connector
+    if subject_type in ("live-observation", "international-law-record") and is_research_connector(db, getattr(row, "connector_id", None)):
+        # A02: research-source records leave Core only through the rights-aware service routes.
+        raise ValueError("Research-source records cannot be placed in an exchange package.")
     return row
 
 

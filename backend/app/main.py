@@ -888,6 +888,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Platform Core v4.20.1 — External Provider Registry Contract
     app.include_router(external_provider_registry.router)
     app.include_router(external_provider_registry.public_router)
+    from .routers import research_sources as research_sources_router  # SC-RESEARCH-SOURCES-01 (404 unless enabled)
+    app.include_router(research_sources_router.router)
+
+    @app.middleware("http")
+    async def _research_source_response_headers(request, call_next):
+        # A09: every research-source response, including 404/422/503 and validation errors, is non-indexable and
+        # never cached; the same for research connectors' ingest route (operator-only).
+        response = await call_next(request)
+        path = request.url.path
+        if path.startswith("/v1/research-sources") or (
+                path.startswith("/v1/live/connectors/") and path.endswith("/ingest")
+                and path.split("/")[4].split(".")[0] in ("govinfo", "courtlistener", "recap")):
+            for key, value in research_sources_router.HEADERS.items():
+                response.headers[key] = value
+        return response
 
     # Platform Core v4.20.2 — Computational Provider Contract
     app.include_router(computational_provider_contract.router)

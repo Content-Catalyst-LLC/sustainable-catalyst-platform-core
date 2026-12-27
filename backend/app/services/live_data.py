@@ -1,17 +1,26 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
+import logging
+import threading
 from typing import Any
 import xml.etree.ElementTree as ET
 
 import httpx
 from fastapi import HTTPException
-from sqlalchemy import and_, desc, func, select
+from sqlalchemy import and_, desc, func, select, text
 from sqlalchemy.orm import Session
 
 from ..connectors import ADAPTERS, NormalizedObservation
+from ..connectors.us_legal import (
+    CREDENTIAL_SETTINGS as RESEARCH_CREDENTIAL_SETTINGS,
+    RESEARCH_SOURCE_ADAPTERS,
+    assert_bound_endpoint,
+    candidate_citation_count,
+)
 from .data_fabric import materialize_observation, materialize_scientific_record
 from .scientific_service_fabric import materialize_record_binding
 from .humanitarian import materialize_live_observation
@@ -107,11 +116,149 @@ def classify_freshness(
     return "stale"
 
 
+_BUDGET_LOCKS: dict[str, threading.Lock] = {}
+_BUDGET_LOCKS_GUARD = threading.Lock()
+
+# A03 (Codex Phase A): mandatory per-account caps live in code, keyed by adapter, and cannot be raised or regrouped by
+# editing a connector's configuration (a configured request_budget can only tighten them). CourtListener: default
+# authenticated limits 5/min, 50/h, 125/day per account (REST v4 docs as read 2026-12-13) plus the citation-lookup
+# content throttle; the citation figures are conservative until the authorized Phase B smoke confirms them.
+MANDATORY_BUDGETS: dict[str, dict[str, Any]] = {
+    "courtlistener_search_v4": {"group": "courtlistener-account", "per_minute": 5, "per_hour": 50, "per_day": 125},
+    "courtlistener_citation_lookup_v4": {"group": "courtlistener-account", "per_minute": 5, "per_hour": 50, "per_day": 125,
+                                         "citations_per_minute": 60, "citations_per_request": 60},
+    "govinfo_search_v1": {"group": "govinfo-key", "per_hour": 1000, "per_day": 10000},
+}
+_WINDOWS = (("per_minute", 60), ("per_hour", 3600), ("per_day", 86400))
+UPSTREAM_DEFAULT_COOLDOWN_SECONDS = 60
+UPSTREAM_MAX_COOLDOWN_SECONDS = 86400
+RESEARCH_FREEFORM_PARAMETERS = ("text", "query", "q")
+
+
+def effective_budget(connector: LiveDataConnector) -> dict[str, Any]:
+    """The budget that is enforced: the mandatory cap for the adapter, tightened (never loosened) by configuration."""
+    configured = (connector.configuration_json or {}).get("request_budget") or {}
+    mandatory = MANDATORY_BUDGETS.get(connector.adapter)
+    if not mandatory:
+        if not configured:
+            return {}
+        return {**{k: v for k, v in configured.items() if k != "shared_budget_group"},
+                "group": str(configured.get("shared_budget_group") or connector.id)}
+    out = dict(mandatory)
+    for key, value in configured.items():
+        if key in out and key != "group" and isinstance(value, int) and not isinstance(value, bool) and 0 < value < out[key]:
+            out[key] = value
+    return out
+
+
+class _ResearchQueryLogRedactor(logging.Filter):
+    """A02: httpx logs every request URL at INFO. For research-source hosts the query string carries freeform search
+    terms, so it is replaced before any handler sees the record. (Credentials are never in URLs: they are headers.)"""
+    HOSTS = frozenset({"www.courtlistener.com", "api.govinfo.gov"})
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if isinstance(args, tuple) and any(isinstance(a, httpx.URL) and a.host in self.HOSTS for a in args):
+            record.args = tuple(
+                (str(a.copy_with(query=None)) + ("?[redacted]" if a.query else "")) if isinstance(a, httpx.URL) and a.host in self.HOSTS else a
+                for a in args)
+        return True
+
+
+logging.getLogger("httpx").addFilter(_ResearchQueryLogRedactor())
+
+
+def research_stored_parameters(parameters: dict[str, Any]) -> dict[str, Any]:
+    """A02: freeform lookup input (citation text, search terms) is not retained; only its digest and length are."""
+    out: dict[str, Any] = {}
+    for key, value in redact_parameters(dict(parameters)).items():
+        if str(key).lower() in RESEARCH_FREEFORM_PARAMETERS and isinstance(value, str):
+            out[key] = {"sha256": hashlib.sha256(value.encode("utf-8")).hexdigest(), "length": len(value), "retained": False}
+        else:
+            out[key] = value
+    return out
+
+
+def scrub_secrets(value: Any, secrets: list[str]) -> Any:
+    """Replace any configured credential that a provider echoes back before anything is stored."""
+    secrets = [x for x in secrets if x and len(x) >= 4]
+    if not secrets:
+        return value
+    if isinstance(value, str):
+        for secret in secrets:
+            value = value.replace(secret, "[redacted]")
+        return value
+    if isinstance(value, dict):
+        return {scrub_secrets(k, secrets): scrub_secrets(v, secrets) for k, v in value.items()}
+    if isinstance(value, list):
+        return [scrub_secrets(v, secrets) for v in value]
+    return value
+
+
+def _retry_after_seconds(header: str | None, now: datetime) -> int:
+    """Retry-After as delta-seconds or HTTP-date; a default cooldown when absent or unparseable; capped at one day."""
+    raw = (header or "").strip()
+    seconds = UPSTREAM_DEFAULT_COOLDOWN_SECONDS
+    if raw.isdigit():
+        seconds = int(raw)
+    elif raw:
+        try:
+            from email.utils import parsedate_to_datetime
+            seconds = int((ensure_utc(parsedate_to_datetime(raw)) - now).total_seconds())
+        except (TypeError, ValueError, IndexError):
+            seconds = UPSTREAM_DEFAULT_COOLDOWN_SECONDS
+    return max(1, min(seconds, UPSTREAM_MAX_COOLDOWN_SECONDS))
+
+
+_HOP_HEADERS = {"content-encoding", "content-length", "transfer-encoding"}
+
+
+async def _bounded_research_request(client: httpx.AsyncClient, request, params: dict, max_bytes: int) -> httpx.Response:
+    """A08: research adapters stream the body and stop at the byte cap, instead of buffering it and checking after.
+    A declared Content-Length over the cap is refused before any body is read."""
+    async with client.stream(request.method, request.url, params=params, headers=request.headers,
+                             json=request.json_body, data=request.data) as streamed:
+        declared = streamed.headers.get("content-length", "")
+        if declared.isdigit() and int(declared) > max_bytes:
+            raise LiveDataRuntimeError(f"Upstream response exceeded the {max_bytes}-byte connector limit.", 502)
+        chunks, size = [], 0
+        async for chunk in streamed.aiter_bytes():
+            size += len(chunk)
+            if size > max_bytes:
+                raise LiveDataRuntimeError(f"Upstream response exceeded the {max_bytes}-byte connector limit.", 502)
+            chunks.append(chunk)
+        headers = [(k, v) for k, v in streamed.headers.multi_items() if k.lower() not in _HOP_HEADERS]
+        return httpx.Response(streamed.status_code, headers=headers, content=b"".join(chunks), request=streamed.request)
+
+
+@contextmanager
+def _budget_lock(db: Session, connector: LiveDataConnector):
+    """Serialize budget check + run insert per budget group: a process lock everywhere, plus a transaction-scoped
+    PostgreSQL advisory lock (released by the commit) so several workers/processes also serialize."""
+    budget = effective_budget(connector)
+    if not budget:
+        yield
+        return
+    group = str(budget["group"])
+    with _BUDGET_LOCKS_GUARD:
+        lock = _BUDGET_LOCKS.setdefault(group, threading.Lock())
+    with lock:
+        if db.get_bind().dialect.name == "postgresql":
+            key = int.from_bytes(hashlib.sha256(f"sc-live-budget:{group}".encode()).digest()[:8], "big", signed=True)
+            db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
+        try:
+            yield
+        except BaseException:
+            db.rollback()
+            raise
+
+
 class LiveDataRuntimeError(RuntimeError):
-    def __init__(self, detail: str, status_code: int = 400):
+    def __init__(self, detail: str, status_code: int = 400, *, retry_after: int | None = None):
         super().__init__(detail)
         self.detail = detail
         self.status_code = status_code
+        self.retry_after = retry_after  # A08: seconds, for 429 responses (throttled, budget reached)
 
 
 class LiveDataRuntime:
@@ -151,6 +298,14 @@ class LiveDataRuntime:
     def connector_configuration_status(self, connector: LiveDataConnector) -> str:
         if connector.adapter not in ADAPTERS:
             return "adapter_missing"
+        provider_flag = {"courtlistener_search_v4": "research_sources_courtlistener",
+                         "courtlistener_citation_lookup_v4": "research_sources_courtlistener",
+                         "govinfo_search_v1": "research_sources_govinfo"}.get(connector.adapter)
+        if provider_flag and not (getattr(self.settings, "research_sources_enabled", False)
+                                  and getattr(self.settings, provider_flag, False)):
+            return "subsystem_disabled"  # SC-RESEARCH-SOURCES-01: framework flag AND the provider's own flag
+        if connector.adapter in RESEARCH_CREDENTIAL_SETTINGS and not getattr(self.settings, RESEARCH_CREDENTIAL_SETTINGS[connector.adapter], ""):
+            return "credential_required"
         if connector.id == "fred.series-observations" and not self.settings.fred_api_key:
             return "credential_required"
         if connector.id == "ocha.hdx-hapi":
@@ -178,6 +333,55 @@ class LiveDataRuntime:
             return "disabled"
         return "configured"
 
+    def _enforce_request_budget(self, db: Session, connector: LiveDataConnector, *, citations: int = 0,
+                                now: datetime | None = None) -> None:
+        """SC-RESEARCH-SOURCES-01: per-minute/hour/day dispatch budgets, counted from persisted runs so they hold across
+        processes and restarts. Connectors in one budget group share one budget (one provider account).
+
+        A03: only runs that reached the dispatch step count (``status != 'rejected'``: requests refused before
+        dispatch are tracked separately and never consume budget); windows are inclusive (a run exactly 60 s old still
+        counts toward the minute); a provider throttle (HTTP 429 / per-citation 429) stops dispatch for the group
+        until its Retry-After passes; the citation-lookup content limit counts submitted citations per minute."""
+        budget = effective_budget(connector)
+        if not budget:
+            return
+        group = budget["group"]
+        ids = [row.id for row in db.scalars(select(LiveDataConnector)).all()
+               if row.id == connector.id or effective_budget(row).get("group") == group]
+        now = now or utcnow()
+        counted = and_(LiveDataIngestionRun.connector_id.in_(ids), LiveDataIngestionRun.status != "rejected")
+        for run in db.scalars(select(LiveDataIngestionRun).where(
+                counted, LiveDataIngestionRun.started_at >= now - timedelta(seconds=UPSTREAM_MAX_COOLDOWN_SECONDS))).all():
+            until = (run.details_json or {}).get("throttled_until")
+            if until:
+                try:
+                    until_at = ensure_utc(datetime.fromisoformat(str(until)))
+                except ValueError:
+                    continue
+                if until_at > now:
+                    raise LiveDataRuntimeError(
+                        f"Provider is throttling this account; retry after {until_at.isoformat()}.", 429,
+                        retry_after=max(1, int((until_at - now).total_seconds())))
+        for key, seconds in _WINDOWS:
+            limit = budget.get(key)
+            if not limit:
+                continue
+            since = now - timedelta(seconds=seconds)
+            used = db.scalar(select(func.count()).select_from(LiveDataIngestionRun).where(
+                counted, LiveDataIngestionRun.started_at >= since)) or 0
+            if used >= int(limit):
+                raise LiveDataRuntimeError(
+                    f"Provider request budget reached ({key.replace('_', ' ')}: {limit}). Try again later.", 429,
+                    retry_after=seconds)
+        cap = budget.get("citations_per_minute")
+        if cap and citations:
+            recent = db.scalars(select(LiveDataIngestionRun).where(
+                counted, LiveDataIngestionRun.started_at >= now - timedelta(seconds=60))).all()
+            used = sum(int((r.details_json or {}).get("citations_submitted") or 0) for r in recent)
+            if used + citations > int(cap):
+                raise LiveDataRuntimeError(
+                    f"Citation lookup budget reached (citations per minute: {cap}). Try again later.", 429, retry_after=60)
+
     async def ingest(
         self,
         db: Session,
@@ -186,6 +390,7 @@ class LiveDataRuntime:
         parameters: dict[str, Any] | None = None,
         requested_by: str = "platform-core",
         run_type: str = "manual",
+        operator_authorized: bool = False,
     ) -> LiveDataIngestionRun:
         if not self.settings.live_data_ingest_enabled:
             raise LiveDataRuntimeError("Live-data ingestion is disabled.", 503)
@@ -199,8 +404,14 @@ class LiveDataRuntime:
                 503,
             )
 
+        research = connector.adapter in RESEARCH_SOURCE_ADAPTERS
+        if research and not operator_authorized:
+            # A02: credentialed research-source calls need an authenticated operator (the HTTP route checks
+            # X-SC-Operator-Key). Workers, schedulers and failover paths never dispatch them.
+            raise LiveDataRuntimeError("Research-source ingestion requires operator authorization.", 403)
         request_parameters = dict(parameters or {})
-        stored_parameters = redact_parameters(request_parameters)
+        stored_parameters = research_stored_parameters(request_parameters) if research else redact_parameters(request_parameters)
+        secrets = [str(getattr(self.settings, RESEARCH_CREDENTIAL_SETTINGS[connector.adapter], "") or "")] if research else []
         run = LiveDataIngestionRun(
             connector_id=connector.id,
             run_type=run_type,
@@ -208,33 +419,84 @@ class LiveDataRuntime:
             parameters_json=stored_parameters,
             status="running",
         )
-        db.add(run)
-        db.commit()
+        prepared = None
+        citations = 0
+        if research:
+            # A03: validation happens BEFORE the budget step. A refused request is recorded as 'rejected' with
+            # dispatch_attempted=False and never consumes the provider budget.
+            try:
+                prepared = adapter.build_request(connector, request_parameters, self.settings)
+                budget = effective_budget(connector)
+                if budget.get("citations_per_request"):
+                    citations = max(1, candidate_citation_count(str(request_parameters.get("text") or "")))
+                    if citations > int(budget["citations_per_request"]):
+                        raise ValueError(f"Citation lookup is limited to {budget['citations_per_request']} citations per request")
+            except (ValueError, TypeError) as exc:
+                run.status = "rejected"
+                run.error_message = f"Refused before dispatch: {exc}"[:2000]
+                run.details_json = {"dispatch_attempted": False, "pre_dispatch_rejected": True}
+                run.started_at = run.completed_at = utcnow()
+                db.add(run)
+                db.commit()
+                raise LiveDataRuntimeError(f"Request refused before dispatch: {exc}", 422) from exc
+            run.details_json = {"dispatch_attempted": True, "citations_submitted": citations}
+        # SC-RESEARCH-SOURCES-01: check the budget and record the run as one serialized step, so concurrent
+        # requests cannot all pass the check before any of them is counted (Codex Phase A finding).
+        with _budget_lock(db, connector):
+            now = utcnow()
+            self._enforce_request_budget(db, connector, citations=citations, now=now)
+            run.started_at = now
+            db.add(run)
+            db.commit()
         db.refresh(run)
+
+        dispatched: list[str] = []
+
+        async def _bound_dispatch(outgoing: httpx.Request) -> None:
+            # A01: every request the client actually sends is re-checked against the adapter's exact endpoint, so
+            # no redirect, retry or rewritten URL can reach any other host, port, path or method.
+            assert_bound_endpoint(connector.adapter, outgoing.method, str(outgoing.url))
+            dispatched.append(f"{outgoing.method} {outgoing.url.scheme}://{outgoing.url.host}{outgoing.url.path}")
 
         retrieved_at = utcnow()
         try:
-            request = adapter.build_request(connector, request_parameters, self.settings)
+            request = prepared or adapter.build_request(connector, request_parameters, self.settings)
             request_params = {key: value for key, value in request.params.items() if value is not None}
             timeout = min(connector.timeout_seconds, self.settings.live_data_timeout_seconds)
             limits = httpx.Limits(max_connections=10, max_keepalive_connections=5)
+            max_bytes = min(connector.max_response_bytes, self.settings.live_data_max_response_bytes)
             async with httpx.AsyncClient(
                 timeout=timeout,
-                follow_redirects=True,
+                # SC-RESEARCH-SOURCES-01: legal adapters never follow redirects and every dispatch is re-bound.
+                follow_redirects=not research,
+                event_hooks={"request": [_bound_dispatch]} if research else None,
                 transport=self.transport,
                 limits=limits,
             ) as client:
-                response = await client.request(
-                    request.method,
-                    request.url,
-                    params=request_params,
-                    headers=request.headers,
-                    json=request.json_body,
-                    data=request.data,
-                )
+                if research:
+                    response = await _bounded_research_request(client, request, request_params, max_bytes)
+                else:
+                    response = await client.request(
+                        request.method,
+                        request.url,
+                        params=request_params,
+                        headers=request.headers,
+                        json=request.json_body,
+                        data=request.data,
+                    )
             run.http_status = response.status_code
+            if research:
+                run.details_json = {**(run.details_json or {}), "dispatches": dispatched}
+                if response.status_code == 429:
+                    wait = _retry_after_seconds(response.headers.get("retry-after"), utcnow())
+                    run.details_json = {**run.details_json,
+                                        "throttled_until": (utcnow() + timedelta(seconds=wait)).isoformat()}
+                    # A08: throttled is not "unavailable": the caller gets 429 with the provider's wait.
+                    raise LiveDataRuntimeError("Provider throttled this request; retry later.", 429, retry_after=wait)
+                if response.status_code >= 500:
+                    raise LiveDataRuntimeError(f"Provider unavailable (HTTP {response.status_code}).", 503,
+                                               retry_after=UPSTREAM_DEFAULT_COOLDOWN_SECONDS)
             response.raise_for_status()
-            max_bytes = min(connector.max_response_bytes, self.settings.live_data_max_response_bytes)
             if len(response.content) > max_bytes:
                 raise LiveDataRuntimeError(
                     f"Upstream response exceeded the {max_bytes}-byte connector limit.", 502
@@ -247,6 +509,12 @@ class LiveDataRuntime:
                 retrieved_at=retrieved_at,
             )
             raw_hash = hashlib.sha256(response.content).hexdigest()
+            if research:
+                raw_payload = scrub_secrets(raw_payload, secrets)
+                if isinstance(raw_payload, list) and any(isinstance(r, dict) and int(r.get("status") or 0) == 429 for r in raw_payload):
+                    # A03: CourtListener reports citations over its throttle as per-citation 429s inside a 200.
+                    run.details_json = {**(run.details_json or {}), "citation_throttled": True, "throttled_until": (
+                        utcnow() + timedelta(seconds=UPSTREAM_DEFAULT_COOLDOWN_SECONDS)).isoformat()}
             run.raw_content_hash = raw_hash
             run.records_received = len(normalized)
 
@@ -261,7 +529,7 @@ class LiveDataRuntime:
                     "reason": "raw_payload_exceeds_storage_limit",
                     "original_size_bytes": len(serialized_raw),
                     "content_hash": raw_hash,
-                    "preview": response.text[: min(4096, len(response.text))],
+                    "preview": scrub_secrets(response.text[: min(4096, len(response.text))], secrets),
                 }
             )
             raw = LiveDataRawRecord(
@@ -278,7 +546,9 @@ class LiveDataRuntime:
             db.add(raw)
             db.flush()
 
-            public_records = bool(connector.configuration_json.get("public_records", True))
+            # A02: research-source records are never persisted public; they are served only through the
+            # service-authenticated /v1/research-sources routes, under the rights-aware serving decision.
+            public_records = bool(connector.configuration_json.get("public_records", True)) and not research
             created = 0
             updated = 0
             rejected = 0
@@ -345,7 +615,9 @@ class LiveDataRuntime:
                         updated += 1
                     db.flush()
                     changed_observations.append(observation_record)
-                    if self.settings.data_fabric_enabled and self.settings.data_fabric_auto_materialize:
+                    # A02: research-source records are not projected into the data fabric (time series, points,
+                    # features), whose routes are outside the research-source service boundary.
+                    if self.settings.data_fabric_enabled and self.settings.data_fabric_auto_materialize and not research:
                         fabric_counts = materialize_observation(db, observation_record)
                         fabric_series_created += fabric_counts["series_created"]
                         fabric_points_created += fabric_counts["points_created"]
@@ -520,7 +792,9 @@ class LiveDataRuntime:
             run.records_rejected = rejected
             run.status = "completed" if rejected == 0 else "completed_with_rejections"
             run.completed_at = utcnow()
+            prior_details = dict(run.details_json or {}) if research else {}
             run.details_json = {
+                **prior_details,
                 "adapter": connector.adapter,
                 "request_url": str(response.request.url).split("?")[0],
                 "raw_record_id": raw.id,
@@ -548,7 +822,7 @@ class LiveDataRuntime:
             db.commit()
             db.refresh(run)
             humanitarian_materialized = 0
-            if self.settings.humanitarian_fabric_enabled and self.settings.humanitarian_auto_materialize:
+            if self.settings.humanitarian_fabric_enabled and self.settings.humanitarian_auto_materialize and not research:
                 for observation in changed_observations:
                     try:
                         materialized, _reason = materialize_live_observation(db, observation)
@@ -577,9 +851,9 @@ class LiveDataRuntime:
                         "records_updated": run.records_updated,
                         "records_rejected": run.records_rejected,
                     },
-                    public=bool(connector.public and source.public),
+                    public=bool(connector.public and source.public) and not research,
                 )
-                for observation in changed_observations:
+                for observation in changed_observations if not research else []:  # A02: no alert projection
                     evaluate_alerts(db, observation)
             except Exception:
                 # Reliability-event emission must never roll back a successful source ingestion.
@@ -638,9 +912,20 @@ def get_connector_or_404(db: Session, connector_id: str) -> LiveDataConnector:
     return connector
 
 
+def research_connector_ids():
+    """A02: connectors that execute credentialed research-source adapters. Their runs, raw payloads, observations
+    and legal records are excluded from the generic live-data / international-law routes (internal and public)."""
+    return select(LiveDataConnector.id).where(LiveDataConnector.adapter.in_(sorted(RESEARCH_SOURCE_ADAPTERS)))
+
+
+def is_research_connector(db: Session, connector_id: str | None) -> bool:
+    connector = db.get(LiveDataConnector, connector_id) if connector_id else None
+    return bool(connector and connector.adapter in RESEARCH_SOURCE_ADAPTERS)
+
+
 def get_run_or_404(db: Session, run_id: str) -> LiveDataIngestionRun:
     run = db.get(LiveDataIngestionRun, run_id)
-    if run is None:
+    if run is None or is_research_connector(db, run.connector_id):
         raise HTTPException(status_code=404, detail="Live-data ingestion run not found.")
     return run
 
@@ -649,7 +934,7 @@ def get_observation_or_404(
     db: Session, observation_id_value: str, *, public_only: bool = False
 ) -> LiveDataObservation:
     observation = db.get(LiveDataObservation, observation_id_value)
-    if observation is None or (public_only and not observation.public):
+    if observation is None or (public_only and not observation.public) or is_research_connector(db, observation.connector_id):
         raise HTTPException(status_code=404, detail="Live-data observation not found.")
     return observation
 
@@ -699,7 +984,7 @@ def list_runs(
     limit: int = 50,
     offset: int = 0,
 ) -> tuple[list[LiveDataIngestionRun], int]:
-    filters = []
+    filters = [LiveDataIngestionRun.connector_id.not_in(research_connector_ids())]
     if connector_id:
         filters.append(LiveDataIngestionRun.connector_id == connector_id)
     if status:
@@ -733,7 +1018,7 @@ def list_observations(
     limit: int = 100,
     offset: int = 0,
 ) -> tuple[list[LiveDataObservation], int]:
-    filters = []
+    filters = [LiveDataObservation.connector_id.not_in(research_connector_ids())]
     if connector_id:
         filters.append(LiveDataObservation.connector_id == connector_id)
     if source_id:
