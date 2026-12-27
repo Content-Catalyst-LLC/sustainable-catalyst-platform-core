@@ -3,7 +3,7 @@ SQLAlchemy engine and PostgreSQL session, sharing one provider account. Dispatch
 transport, so the test measures what would actually leave the machine.
 
 Needs local PostgreSQL server binaries (initdb, pg_ctl). Set SC_CORE_TEST_PG_BINDIR (e.g. /opt/homebrew/opt/postgresql@16/bin)
-or have them on PATH; otherwise the module is skipped. The cluster is disposable: created in a fresh /tmp directory,
+or use binaries found on PATH or via pg_config. The cluster is disposable: created in a fresh /tmp directory,
 listening on a Unix socket only (listen_addresses=''), trust auth, removed afterwards. No network, no provider calls."""
 from __future__ import annotations
 
@@ -19,15 +19,35 @@ import time
 
 import pytest
 
-PG_BINDIR = os.getenv("SC_CORE_TEST_PG_BINDIR") or (str(Path(shutil.which("initdb")).parent) if shutil.which("initdb") else "")
-pytestmark = pytest.mark.skipif(not (PG_BINDIR and (Path(PG_BINDIR) / "pg_ctl").exists()),
-                                reason="PostgreSQL server binaries not available (set SC_CORE_TEST_PG_BINDIR)")
+
+def _pg_bindir() -> str:
+    """Debian and Ubuntu install server tools outside the default PATH."""
+    configured = os.getenv("SC_CORE_TEST_PG_BINDIR")
+    if configured:
+        return configured
+    initdb = shutil.which("initdb")
+    if initdb:
+        return str(Path(initdb).parent)
+    pg_config = shutil.which("pg_config")
+    if pg_config:
+        result = subprocess.run([pg_config, "--bindir"], capture_output=True, text=True, timeout=10)
+        if result.returncode == 0:
+            return result.stdout.strip()
+    return ""
+
+
+PG_BINDIR = _pg_bindir()
 PORT = 54329 + (os.getpid() % 200)
 CL = ("courtlistener.opinions-search", "courtlistener.recap-search", "courtlistener.citation-lookup")
 
 
 @pytest.fixture(scope="module")
 def cluster():
+    if not PG_BINDIR or not all(os.access(Path(PG_BINDIR) / name, os.X_OK) for name in ("initdb", "pg_ctl")):
+        message = "PostgreSQL server binaries not available (set SC_CORE_TEST_PG_BINDIR)"
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            pytest.fail(message)
+        pytest.skip(message)
     root = Path(tempfile.mkdtemp(prefix="scpg", dir="/tmp"))  # short path: Unix socket names are length-limited
     data, sock = root / "data", root / "s"
     sock.mkdir()
